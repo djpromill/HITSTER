@@ -1,0 +1,4138 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#090814">
+  <title>HITSTER — Solo & Sieciowy P2P (2–6 graczy)</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- PeerJS do bezpośredniej komunikacji sieciowej WebRTC (P2P bez własnego serwera) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <style>
+    :root {
+      --bg-outer: #05050b;
+      --bg-app: #0b0a18;
+      --bg-surface: rgba(21, 19, 44, 0.92);
+      --bg-surface-2: rgba(31, 28, 62, 0.85);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --pink: #ff2e93;
+      --cyan: #00e5ff;
+      --purple: #8b5cf6;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #f43f5e;
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Tło zewnętrzne dla ekranów komputerowych (centrowanie formatu 9:16) */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(255, 46, 147, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(0, 229, 255, 0.14), transparent 44%);
+    }
+
+    /* Kontener aplikacji w formacie pionowym 9:16 (na telefonie pełne 100%, na PC elegancka ramka 9:16) */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      background: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(255, 46, 147, 0.16), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(0, 229, 255, 0.15), transparent 45%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) and (min-height: 640px) {
+      .phone-frame {
+        height: min(94dvh, 880px);
+        width: min(94vw, calc(min(94dvh, 880px) * 9 / 16));
+        min-width: 360px;
+        max-width: 460px;
+        border-radius: 30px;
+        border: 1.5px solid rgba(255, 255, 255, 0.16);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.78),
+          0 0 40px rgba(139, 92, 246, 0.18);
+      }
+    }
+
+    /* Obsługa bezpiecznych stref (notch / pasek na dole iPhone) */
+    .safe-top {
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    /* System widoków (ekranów) */
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeSlideIn 0.24s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-body::-webkit-scrollbar { width: 4px; }
+    .scroll-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+    }
+
+    /* Logo & Nagłówki */
+    .brand-hero {
+      text-align: center;
+      padding: 18px 8px 14px;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .brand-title {
+      font-size: 2.75rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 10%, var(--pink) 55%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(255, 46, 147, 0.32));
+    }
+    .brand-sub {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Karty wyboru trybu na ekranie startowym */
+    .mode-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .mode-card {
+      position: relative;
+      text-align: left;
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: inherit;
+    }
+    .mode-card:active { transform: scale(0.98); }
+    .mode-card.solo:hover, .mode-card.solo:focus-visible {
+      border-color: var(--cyan);
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.18);
+    }
+    .mode-card.multi {
+      background: linear-gradient(145deg, rgba(46, 20, 68, 0.94), rgba(18, 22, 52, 0.94));
+      border-color: rgba(255, 46, 147, 0.45);
+      box-shadow: 0 10px 30px rgba(255, 46, 147, 0.16);
+    }
+    .mode-card.multi:hover, .mode-card.multi:focus-visible {
+      border-color: var(--pink);
+      box-shadow: 0 12px 34px rgba(255, 46, 147, 0.28);
+    }
+    .mode-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+    .mode-card.solo .mode-icon {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(139, 92, 246, 0.24));
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+    .mode-card.multi .mode-icon {
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.28), rgba(251, 191, 36, 0.22));
+      border: 1px solid rgba(255, 46, 147, 0.5);
+    }
+    .mode-info { flex: 1; min-width: 0; }
+    .mode-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-new {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .mode-desc {
+      margin-top: 4px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+    .mode-arrow {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Sekcje formularzy i kafelki opcji */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 10, 24, 0.9);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .nav-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .icon-btn.danger {
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-label:first-child { margin-top: 2px; }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .opt-btn {
+      padding: 10px 10px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .opt-btn.center { text-align: center; align-items: center; }
+    .opt-btn:active { transform: scale(0.97); }
+    .opt-btn.selected {
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.2), rgba(0, 229, 255, 0.15));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25), 0 6px 18px rgba(0, 229, 255, 0.14);
+    }
+    .opt-title { font-size: 0.82rem; font-weight: 700; }
+    .opt-sub { font-size: 0.69rem; color: var(--text-muted); }
+
+    /* Inputy i zakładki */
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 14, 34, 0.92);
+      border: 1.5px solid var(--border-strong);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+    }
+    .code-input {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      padding: 14px;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .seg-tab.active {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 46, 147, 0.3);
+    }
+
+    /* Przyciski główne */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, var(--pink) 0%, #c026d3 52%, var(--cyan) 100%);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 10px 26px rgba(255, 46, 147, 0.32);
+      transition: transform 0.14s, opacity 0.18s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Lobby pokoju P2P */
+    .room-code-box {
+      background: linear-gradient(145deg, rgba(255, 46, 147, 0.15), rgba(0, 229, 255, 0.12));
+      border: 1.5px dashed rgba(0, 229, 255, 0.5);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .room-code-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .room-code-value {
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      margin: 4px 0 10px;
+      color: #fff;
+      text-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
+    }
+    .lobby-players {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lobby-player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .player-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .lobby-player-name {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .host-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+    }
+    .rules-chip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      font-size: 0.76rem;
+      color: #ddd6fe;
+      line-height: 1.45;
+    }
+
+    /* ==================== EKRAN GRY (9:16 POD KCIUK) ==================== */
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(11, 10, 24, 0.96);
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stat-pill.cyan { border-color: rgba(0, 229, 255, 0.4); color: var(--cyan); }
+    .stat-pill.gold { border-color: rgba(251, 191, 36, 0.4); color: var(--gold); }
+    .stat-pill.pink { border-color: rgba(255, 46, 147, 0.4); color: #ff85c0; }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Pasek graczy w trybie sieciowym (do 6 osób) */
+    .multi-strip {
+      display: none;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(17, 15, 36, 0.95);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .multi-strip::-webkit-scrollbar { display: none; }
+    .multi-strip.visible { display: flex; }
+
+    .mp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .mp-chip.me {
+      border-color: rgba(0, 229, 255, 0.55);
+      background: rgba(0, 229, 255, 0.12);
+    }
+    .mp-chip.locked {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.15);
+    }
+    .mp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .mp-score {
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    /* Kompaktowy odtwarzacz winylowy */
+    .audio-deck {
+      margin: 10px 12px 6px;
+      padding: 11px 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(24, 21, 52, 0.96), rgba(15, 14, 34, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+      flex-shrink: 0;
+    }
+
+    .deck-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Mini winyl z przyciskiem Play w środku */
+    .vinyl-btn {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background:
+        radial-gradient(circle at center, #111 0 24%, transparent 25%),
+        repeating-radial-gradient(circle at center, #181828 0 2px, #0d0d18 2px 4px);
+      box-shadow: 0 0 0 2px rgba(255, 46, 147, 0.55), 0 6px 18px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.15s;
+    }
+    .vinyl-btn:active { transform: scale(0.93); }
+    .vinyl-btn.spinning {
+      animation: spinVinyl 3.2s linear infinite;
+      box-shadow: 0 0 0 2px var(--cyan), 0 0 18px rgba(0, 229, 255, 0.45);
+    }
+    .vinyl-btn.pulse-play {
+      animation: pulseGlow 1.3s ease-in-out infinite;
+    }
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px var(--pink), 0 0 12px rgba(255, 46, 147, 0.5); }
+      50% { box-shadow: 0 0 0 5px var(--cyan), 0 0 24px rgba(0, 229, 255, 0.85); }
+    }
+    .vinyl-core {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    .vinyl-btn.spinning .vinyl-core {
+      animation: spinVinylReverse 3.2s linear infinite;
+    }
+    @keyframes spinVinylReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .deck-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .deck-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .deck-status {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .source-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .source-badge.itunes {
+      background: rgba(255, 46, 147, 0.16);
+      border-color: rgba(255, 46, 147, 0.45);
+      color: #ff99cc;
+    }
+    .source-badge.deezer {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #ddd6fe;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      transition: width 0.15s linear;
+    }
+    .time-txt {
+      font-size: 0.69rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 600;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .deck-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mini-pill-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s;
+    }
+    .mini-pill-btn:active { transform: scale(0.95); }
+    .mini-pill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mini-pill-btn.gold {
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--cyan);
+      transition: height 0.15s;
+    }
+    .eq-bars.active .eq-bar {
+      animation: eqBounce 0.55s ease-in-out infinite alternate;
+    }
+    .eq-bars.active .eq-bar:nth-child(2) { animation-delay: 0.15s; background: var(--pink); }
+    .eq-bars.active .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bars.active .eq-bar:nth-child(4) { animation-delay: 0.1s; background: var(--gold); }
+    @keyframes eqBounce {
+      from { height: 3px; }
+      to { height: 14px; }
+    }
+
+    /* Podpowiedź dekady (Solo) */
+    .hint-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .hint-banner.visible { display: block; }
+
+    /* Karta odkrycia (Reveal Panel) */
+    .reveal-box {
+      display: none;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .reveal-box.visible { display: block; }
+    .reveal-main {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .reveal-cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .reveal-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .reveal-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reveal-artist {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reveal-year-badge {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(255, 46, 147, 0.35);
+    }
+    .reveal-verdict {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .reveal-verdict.ok {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .reveal-verdict.miss {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+    .meta-note {
+      margin-top: 5px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* ==================== PIONOWA OŚ CZASU (POD KCIUK) ==================== */
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 14px 4px;
+      flex-shrink: 0;
+    }
+    .timeline-header h3 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+    .timeline-header span {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .timeline-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 12px 18px;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    .timeline-scroll::-webkit-scrollbar { width: 4px; }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+    }
+
+    .v-timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-left: 16px;
+    }
+    /* Pionowa neonowa linia osi czasu */
+    .v-timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--gold), var(--pink), var(--cyan), var(--purple));
+      opacity: 0.55;
+    }
+
+    /* Slot wstawienia na pionowej osi */
+    .v-slot {
+      position: relative;
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      border: 1.5px dashed rgba(0, 229, 255, 0.36);
+      background: rgba(0, 229, 255, 0.05);
+      color: #a5f3fc;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .v-slot::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--bg-app);
+      border: 2px solid rgba(0, 229, 255, 0.55);
+      transition: all 0.16s;
+    }
+    .v-slot:active { transform: scale(0.985); }
+    .v-slot.selected {
+      background: linear-gradient(90deg, rgba(255, 46, 147, 0.28), rgba(0, 229, 255, 0.24));
+      border: 2px solid var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
+      transform: scale(1.01);
+    }
+    .v-slot.selected::before {
+      background: var(--cyan);
+      border-color: #fff;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .v-slot.disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .v-slot.correct-hint {
+      opacity: 1 !important;
+      border: 2px solid var(--gold);
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+    }
+    .v-slot.correct-hint::before {
+      background: var(--gold);
+      border-color: #fff;
+    }
+    .slot-range {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.3);
+      color: #e2e8f0;
+      font-weight: 800;
+    }
+
+    /* Karta utworu na pionowej osi */
+    .v-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .v-card::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.75;
+    }
+    .v-card.just-added {
+      border-color: var(--green);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+      animation: popCard 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popCard {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      65% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .v-decade-bar {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .v-year {
+      font-size: 1.08rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 46px;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .v-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .v-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .v-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v-artist {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Kolory dekad */
+    .dec-old { background: #f59e0b; color: #fcd34d; }
+    .dec-80 { background: #ff2e93; color: #ff85c0; }
+    .dec-90 { background: #00e5ff; color: #67e8f9; }
+    .dec-00 { background: #84cc16; color: #bef264; }
+    .dec-10 { background: #a855f7; color: #d8b4fe; }
+    .dec-20 { background: #fb7185; color: #fda4af; }
+
+    /* Dolny pasek akcji pod kciuk (Thumb Zone) */
+    .thumb-bar {
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      background: rgba(11, 10, 24, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .thumb-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Ekran końcowy / Podium */
+    .end-hero {
+      text-align: center;
+      padding: 16px 10px 10px;
+    }
+    .end-emoji { font-size: 3.1rem; margin-bottom: 6px; }
+    .end-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .end-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--cyan); }
+    .stat-lbl { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .podium-row.winner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(255, 46, 147, 0.14));
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+    .podium-rank {
+      font-size: 1.15rem;
+      font-weight: 900;
+      width: 28px;
+      text-align: center;
+    }
+
+    /* Toasty i Modale (bez alert/confirm) */
+    .toast-wrap {
+      position: absolute;
+      top: max(56px, calc(env(safe-area-inset-top) + 48px));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(16, 15, 36, 0.96);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    .toast.warn { border-left-color: var(--gold); }
+    .toast.err { border-left-color: var(--red); }
+    .toast.ok { border-left-color: var(--green); }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 5, 14, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-backdrop.visible { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 330px;
+      background: rgba(20, 18, 44, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-card h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-card p { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" id="appRoot">
+    <!-- Warstwa powiadomień (max 2 naraz) -->
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <!-- Ukryty odtwarzacz HTML5 Audio (z playsinline pod iOS Safari) -->
+    <audio id="songAudio" preload="auto" playsinline webkit-playsinline></audio>
+
+    <!-- ================================================================
+         1. EKRAN WYBORU TRYBU (SOLO vs WIELOOSOBOWA)
+         ================================================================ -->
+    <section class="screen active" id="screenMode">
+      <div class="scroll-body safe-top safe-bottom">
+        <div class="brand-hero">
+          <div class="brand-pill">🎵 iTunes Priorytet • <span id="totalSongsCount">360+</span> Hitów (1957–2026)</div>
+          <h1 class="brand-title">HITSTER</h1>
+          <p class="brand-sub">Posłuchaj ukrytego fragmentu i ułóż chronologiczną oś czasu jednym kciukiem.</p>
+        </div>
+
+        <div class="mode-cards">
+          <button class="mode-card solo" id="btnChooseSolo">
+            <div class="mode-icon">🎧</div>
+            <div class="mode-info">
+              <div class="mode-title">Gra Solo</div>
+              <div class="mode-desc">Klasyczne wyzwanie z 3 życiami, żetonami podpowiedzi i serią trafień.</div>
+            </div>
+            <div class="mode-arrow">›</div>
+          </button>
+
+          <button class="mode-card multi" id="btnChooseMulti">
+            <div class="mode-icon">👥</div>
+            <div class="mode-info">
+              <div class="mode-title">Gra Sieciowa <span class="badge-new">2–6 Graczy</span></div>
+              <div class="mode-desc">Wszyscy na raz! Ta sama karta startowa, bez żyć i żetonów — kto pierwszy ułoży 10 kart, wygrywa!</div>
+            </div>
+            <div class="mode-arrow">›</div>
+          </button>
+        </div>
+
+        <div class="rules-chip" style="margin-top: 16px;">
+          <b>Jak działa dźwięk?</b> Gra najpierw pobiera oryginalne 30-sekundowe próbki z <b>iTunes</b> (odrzucając remixy i covery), a dopiero w razie braku utworu sięga po zapasowe źródło Deezer. Zero logowania!
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button class="btn-secondary" id="btnHomeFullscreen">⛶ Pełny ekran</button>
+          <button class="btn-secondary" id="btnHomeExit" style="border-color: rgba(244,63,94,0.4); color: #fda4af;">✕ Wyjście</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. KONFIGURACJA GRY SOLO
+         ================================================================ -->
+    <section class="screen" id="screenSoloSetup">
+      <div class="top-nav safe-top">
+        <button class="icon-btn" id="btnSoloBack">← Wróć</button>
+        <div class="nav-title">🎧 Konfiguracja Solo</div>
+        <button class="icon-btn" id="btnSoloFs">⛶</button>
+      </div>
+      <div class="scroll-body">
+        <div class="section-label">
+          <span>Wybierz kategorię utworów</span>
+          <span id="soloDeckBadge" style="color: var(--cyan);"></span>
+        </div>
+        <div class="pack-grid" id="soloPackGrid"></div>
+
+        <div class="section-label"><span>Cel gry (liczba kart na osi)</span></div>
+        <div class="goal-grid" id="soloGoalGrid">
+          <button class="opt-btn center" data-goal="6">
+            <span class="opt-title">6 kart</span>
+            <span class="opt-sub">Szybka</span>
+          </button>
+          <button class="opt-btn center selected" data-goal="10">
+            <span class="opt-title">10 kart</span>
+            <span class="opt-sub">Klasyczna</span>
+          </button>
+          <button class="opt-btn center" data-goal="14">
+            <span class="opt-title">14 kart</span>
+            <span class="opt-sub">Maraton</span>
+          </button>
+        </div>
+
+        <div class="rules-chip">
+          ❤️ <b>3 życia</b> • 🪙 <b>2 żetony</b> (Dekada / Wymiana utworu) • 🔥 Co 3 trafienia z rzędu <b>+1 żeton</b>.
+        </div>
+      </div>
+      <div class="thumb-bar">
+        <button class="btn-primary" id="btnStartSolo">▶ ROZPOCZNIJ GRĘ SOLO</button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. HUB GRY SIECIOWEJ P2P (ZAŁÓŻ / DOŁĄCZ)
+         ================================================================ -->
+    <section class="screen" id="screenMultiHub">
+      <div class="top-nav safe-top">
+        <button class="icon-btn" id="btnMultiBack">← Wróć</button>
+        <div class="nav-title">🌐 Gra Sieciowa (P2P)</div>
+        <button class="icon-btn" id="btnMultiFs">⛶</button>
+      </div>
+      <div class="scroll-body">
+        <div class="section-label"><span>Twoja nazwa gracza</span></div>
+        <input type="text" class="field-input" id="inputNickname" maxlength="14" placeholder="Wpisz swój nick...">
+
+        <div style="margin-top: 14px;">
+          <div class="seg-tabs">
+            <button class="seg-tab active" id="tabHost">👑 Załóż pokój</button>
+            <button class="seg-tab" id="tabJoin">🔗 Dołącz kodem</button>
+          </div>
+        </div>
+
+        <!-- Panel HOST -->
+        <div id="panelHost">
+          <div class="section-label">
+            <span>Kategoria utworów</span>
+            <span id="multiDeckBadge" style="color: var(--cyan);"></span>
+          </div>
+          <div class="pack-grid" id="multiPackGrid"></div>
+
+          <div class="section-label"><span>Gdzie gra muzyka?</span></div>
+          <div class="pack-grid" id="audioModeGrid">
+            <button class="opt-btn selected" data-amode="all">
+              <span class="opt-title">📱 Na każdym telefonie</span>
+              <span class="opt-sub">Do gry zdalnej online</span>
+            </button>
+            <button class="opt-btn" data-amode="host">
+              <span class="opt-title">🔊 Tylko u Hosta</span>
+              <span class="opt-sub">Głośnik na imprezie</span>
+            </button>
+          </div>
+
+          <div class="rules-chip">
+            🏁 <b>Wyścig do 10 kart (2–6 graczy):</b> Wszyscy dostają tę samą kartę startową i odgadują każdy utwór równocześnie. Bez żyć i żetonów!
+          </div>
+        </div>
+
+        <!-- Panel JOIN -->
+        <div id="panelJoin" class="hidden">
+          <div class="section-label"><span>Wpisz 4-cyfrowy kod pokoju</span></div>
+          <input type="tel" inputmode="numeric" maxlength="4" class="field-input code-input" id="inputRoomCode" placeholder="0000">
+          <div class="rules-chip">
+            Poproś znajomego (Hosta) o 4-cyfrowy kod z ekranu lobby. Połączenie działa bezpośrednio między telefonami (WebRTC).
+          </div>
+        </div>
+      </div>
+
+      <div class="thumb-bar">
+        <button class="btn-primary" id="btnCreateRoom">🚀 UTWÓRZ POKÓJ (HOST)</button>
+        <button class="btn-primary hidden" id="btnJoinRoom">🔗 DOŁĄCZ DO POKOJU</button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. LOBBY POKOJU SIECIOWEGO
+         ================================================================ -->
+    <section class="screen" id="screenLobby">
+      <div class="top-nav safe-top">
+        <button class="icon-btn danger" id="btnLeaveLobby">← Wyjdź</button>
+        <div class="nav-title">Lobby Pokoju</div>
+        <span class="stat-pill cyan" id="lobbyCountPill">1 / 6</span>
+      </div>
+      <div class="scroll-body">
+        <div class="room-code-box">
+          <div class="room-code-label">Kod dołączenia do pokoju</div>
+          <div class="room-code-value" id="lobbyRoomCode">----</div>
+          <div class="btn-row">
+            <button class="btn-secondary" id="btnCopyCode">📋 Kopiuj kod</button>
+            <button class="btn-secondary" id="btnCopyLink">🔗 Kopiuj link</button>
+          </div>
+        </div>
+
+        <div class="section-label">
+          <span>Gracze w pokoju (maks. 6)</span>
+          <span id="lobbyPackInfo" style="color: var(--pink);"></span>
+        </div>
+        <div class="lobby-players" id="lobbyPlayersList"></div>
+
+        <div class="rules-chip" id="lobbyAudioInfo">
+          🏁 Cel: <b>10 kart</b> • Tryb: <b>Wszyscy na raz</b> • Bez żyć i żetonów.
+        </div>
+      </div>
+
+      <div class="thumb-bar">
+        <button class="btn-primary hidden" id="btnHostStartMulti">▶ ROZPOCZNIJ GRĘ</button>
+        <div id="guestWaitBanner" class="hidden" style="text-align: center; font-size: 0.84rem; color: var(--cyan); font-weight: 700; padding: 10px;">
+          ⏳ Czekanie aż Host rozpocznie grę...
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         5. GŁÓWNY EKRAN GRY (WSPÓLNY SILNIK 9:16 DLA SOLO I MULTI)
+         ================================================================ -->
+    <section class="screen" id="screenGame">
+      <!-- Górny pasek HUD -->
+      <div class="game-hud safe-top">
+        <div class="hud-stats" id="hudSoloStats">
+          <span class="stat-pill cyan">🎵 <span id="hudCards">1/10</span></span>
+          <span class="stat-pill" id="hudLives">❤️❤️❤️</span>
+          <span class="stat-pill gold">🪙 <span id="hudTokens">2</span></span>
+          <span class="stat-pill pink">🔥 <span id="hudStreak">0</span></span>
+        </div>
+        <div class="hud-stats hidden" id="hudMultiStats">
+          <span class="stat-pill cyan" id="hudRoundBadge">Runda 1</span>
+          <span class="stat-pill gold" id="hudMyMultiCards">🎵 1/10</span>
+          <span class="stat-pill" id="hudMultiTimer">⏱ 45s</span>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="btnToggleSfx" title="Efekty dźwiękowe">🔊</button>
+          <button class="icon-btn" id="btnGameFs" title="Pełny ekran">⛶</button>
+          <button class="icon-btn danger" id="btnGameExit" title="Wyjście z gry">✕</button>
+        </div>
+      </div>
+
+      <!-- Pasek graczy na żywo (tylko w Multi) -->
+      <div class="multi-strip" id="multiPlayersStrip"></div>
+
+      <!-- Kompaktowy odtwarzacz winylowy + karta odkrycia -->
+      <div class="audio-deck">
+        <div class="deck-top" id="audioPlayerRow">
+          <button class="vinyl-btn" id="btnPlayPause" aria-label="Odtwórz lub wstrzymaj">
+            <div class="vinyl-core" id="vinylIcon">▶</div>
+          </button>
+
+          <div class="deck-meta">
+            <div class="deck-status-row">
+              <span class="deck-status" id="audioStatusText">Ładowanie utworu...</span>
+              <span class="source-badge" id="audioSourceBadge">iTunes</span>
+            </div>
+            <div class="progress-row">
+              <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <span class="time-txt" id="timeLabel">0:00</span>
+            </div>
+            <div class="deck-controls-row">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button class="mini-pill-btn" id="btnReplay">↺ Od nowa</button>
+                <div class="eq-bars" id="eqBars">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
+              </div>
+              <!-- Przyciski żetonów (widoczne WYŁĄCZNIE w Solo!) -->
+              <div id="soloTokenControls" style="display: flex; gap: 5px;">
+                <button class="mini-pill-btn gold" id="btnHintDecade" title="Podpowiedź dekady (-1 żeton)">💡 Dekada</button>
+                <button class="mini-pill-btn gold" id="btnSwapSong" title="Wymień utwór (-1 żeton)">🔀 Wymień</button>
+              </div>
+              <!-- Przycisk ponowienia audio przy błędzie -->
+              <button class="mini-pill-btn hidden" id="btnRetryAudio">🔄 Ponów</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Komunikat trybu "Tylko u Hosta" dla Gości -->
+        <div id="guestHostAudioBanner" class="hidden" style="text-align: center; padding: 10px 6px;">
+          <div style="font-size: 0.9rem; font-weight: 800; color: var(--cyan);">🔊 Muzyka gra na głośniku Hosta</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">Słuchaj utworu w pokoju i wybierz miejsce na swojej osi czasu!</div>
+        </div>
+
+        <!-- Podpowiedź dekady (Solo) -->
+        <div class="hint-banner" id="hintBanner"></div>
+
+        <!-- Karta odkrycia po zatwierdzeniu -->
+        <div class="reveal-box" id="revealBox">
+          <div class="reveal-main">
+            <img class="reveal-cover" id="revealCover" alt="Okładka">
+            <div class="reveal-info">
+              <div class="reveal-title" id="revealTitle">—</div>
+              <div class="reveal-artist" id="revealArtist">—</div>
+              <div class="meta-note hidden" id="revealMetaNote"></div>
+            </div>
+            <div class="reveal-year-badge" id="revealYear">----</div>
+          </div>
+          <div class="reveal-verdict" id="revealVerdict"></div>
+        </div>
+      </div>
+
+      <!-- Nagłówek pionowej osi czasu -->
+      <div class="timeline-header">
+        <h3>📅 Twoja Oś Czasu (Najstarsze ↑ → Najnowsze ↓)</h3>
+        <span id="timelineHintText">Wybierz slot „+”</span>
+      </div>
+
+      <!-- Pionowa, przewijana kciukiem oś czasu -->
+      <div class="timeline-scroll" id="timelineScroll">
+        <div class="v-timeline" id="vTimeline"></div>
+      </div>
+
+      <!-- Dolny pasek akcji pod kciuk -->
+      <div class="thumb-bar">
+        <button class="btn-primary" id="btnMainAction" disabled>👆 Wybierz miejsce na osi czasu</button>
+        <div class="thumb-subrow hidden" id="multiHostOverrideRow">
+          <span id="multiLockProgress">Gotowych: 0 / 2</span>
+          <button class="mini-pill-btn gold" id="btnHostForceReveal">⚡ Odkryj teraz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. EKRAN KOŃCA GRY (WYNIKI SOLO LUB PODIUM MULTI)
+         ================================================================ -->
+    <section class="screen" id="screenEnd">
+      <div class="scroll-body safe-top">
+        <div class="end-hero">
+          <div class="end-emoji" id="endEmoji">🏆</div>
+          <h2 class="end-title" id="endTitle">WYGRANA!</h2>
+          <p class="end-sub" id="endSub">Gratulacje!</p>
+        </div>
+
+        <!-- Statystyki Solo -->
+        <div class="stats-grid hidden" id="endSoloStats">
+          <div class="stat-box">
+            <div class="stat-val" id="statCards">10/10</div>
+            <div class="stat-lbl">Karty</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAcc">100%</div>
+            <div class="stat-lbl">Skuteczność</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statBestStreak">5</div>
+            <div class="stat-lbl">Najdłuższa seria</div>
+          </div>
+        </div>
+
+        <!-- Podium Multi -->
+        <div class="podium-list hidden" id="endMultiPodium"></div>
+
+        <div class="section-label"><span>Twoja ułożona oś czasu</span></div>
+        <div class="v-timeline" id="endTimelineList" style="padding-left: 16px;"></div>
+      </div>
+
+      <div class="thumb-bar">
+        <button class="btn-primary" id="btnPlayAgain">🔄 ZAGRAJ PONOWNIE</button>
+        <div class="btn-row">
+          <button class="btn-secondary" id="btnEndMenu">🏠 Menu główne</button>
+          <button class="btn-secondary" id="btnEndExit" style="border-color: rgba(244,63,94,0.4); color: #fda4af;">✕ Wyjście</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         7. EKRAN ZAKOŃCZENIA (PO KLIKNIĘCIU WYJŚCIE Z GRY)
+         ================================================================ -->
+    <section class="screen" id="screenExited">
+      <div class="scroll-body safe-top safe-bottom" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px;">
+        <div style="font-size: 3.4rem;">🎧</div>
+        <h2 style="font-size: 1.5rem; font-weight: 900;">Gra została zakończona</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 280px; line-height: 1.5;">
+          Dziękujemy za muzyczną rozgrywkę! Możesz teraz bezpiecznie zamknąć kartę przeglądarki lub wrócić do menu.
+        </p>
+        <button class="btn-primary" id="btnReturnFromExit" style="max-width: 240px; margin-top: 8px;">▶ Wróć do Hitstera</button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODAL POTWIERDZENIA WYJŚCIA / KOMUNIKATÓW
+         ================================================================ -->
+    <div class="modal-backdrop" id="confirmModal">
+      <div class="modal-card">
+        <h2 id="modalTitle">Wyjść z gry?</h2>
+        <p id="modalDesc">Bieżący postęp w tej partii zostanie utracony.</p>
+        <div class="modal-actions">
+          <button class="btn-primary" id="modalBtnConfirm">Tak, zakończ</button>
+          <button class="btn-secondary" id="modalBtnMenu">🏠 Wróć do menu</button>
+          <button class="btn-secondary" id="modalBtnCancel">Anuluj</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ZWERYFIKOWANA BAZA 365+ UTWORÓW (1957–2026)
+       Format kompaktowy: [Artysta, Tytuł, PrawdziwyRokPremiery, pakiet('world'|'pl'), tagi]
+       Tagi dodatkowe: 'rock', 'party', 'rap' (lata 80/90 i 2000+ liczone automatycznie z roku)
+       ========================================================================= */
+    const RAW_SONGS = [
+      // === ŚWIATOWE: LATA 50., 60., 70. ===
+      ["Elvis Presley","Jailhouse Rock",1957,"world","rock"],
+      ["Chuck Berry","Johnny B. Goode",1958,"world","rock"],
+      ["Ben E. King","Stand by Me",1961,"world",""],
+      ["The Beach Boys","Surfin' U.S.A.",1963,"world","rock"],
+      ["The Animals","The House of the Rising Sun",1964,"world","rock"],
+      ["Roy Orbison","Oh, Pretty Woman",1964,"world","rock"],
+      ["The Rolling Stones","(I Can't Get No) Satisfaction",1965,"world","rock"],
+      ["The Mamas & The Papas","California Dreamin'",1965,"world",""],
+      ["The Beatles","Yesterday",1965,"world","rock"],
+      ["The Doors","Light My Fire",1967,"world","rock"],
+      ["Aretha Franklin","Respect",1967,"world",""],
+      ["The Beatles","Hey Jude",1968,"world","rock"],
+      ["Steppenwolf","Born to Be Wild",1968,"world","rock"],
+      ["The Beatles","Here Comes the Sun",1969,"world","rock"],
+      ["Creedence Clearwater Revival","Fortunate Son",1969,"world","rock"],
+      ["David Bowie","Space Oddity",1969,"world","rock"],
+      ["Led Zeppelin","Whole Lotta Love",1969,"world","rock"],
+      ["Black Sabbath","Paranoid",1970,"world","rock"],
+      ["John Lennon","Imagine",1971,"world",""],
+      ["Led Zeppelin","Stairway to Heaven",1971,"world","rock"],
+      ["Deep Purple","Smoke on the Water",1972,"world","rock"],
+      ["Elton John","Rocket Man",1972,"world",""],
+      ["Stevie Wonder","Superstition",1972,"world","party"],
+      ["Aerosmith","Dream On",1973,"world","rock"],
+      ["Pink Floyd","Money",1973,"world","rock"],
+      ["Lynyrd Skynyrd","Sweet Home Alabama",1974,"world","rock"],
+      ["ABBA","Waterloo",1974,"world","party"],
+      ["Queen","Bohemian Rhapsody",1975,"world","rock"],
+      ["ABBA","Dancing Queen",1976,"world","party"],
+      ["Eagles","Hotel California",1976,"world","rock"],
+      ["Boney M.","Daddy Cool",1976,"world","party"],
+      ["Bee Gees","Stayin' Alive",1977,"world","party"],
+      ["Queen","We Will Rock You",1977,"world","rock"],
+      ["Fleetwood Mac","Dreams",1977,"world","rock"],
+      ["Village People","Y.M.C.A.",1978,"world","party"],
+      ["Gloria Gaynor","I Will Survive",1978,"world","party"],
+      ["Boney M.","Rasputin",1978,"world","party"],
+      ["Blondie","Heart of Glass",1978,"world","party"],
+      ["Queen","Don't Stop Me Now",1978,"world","rock party"],
+      ["AC/DC","Highway to Hell",1979,"world","rock"],
+      ["Pink Floyd","Another Brick in the Wall, Pt. 2",1979,"world","rock"],
+      ["The Police","Message in a Bottle",1979,"world","rock"],
+      ["ABBA","Gimme! Gimme! Gimme!",1979,"world","party"],
+
+      // === ŚWIATOWE: LATA 80. ===
+      ["AC/DC","Back in Black",1980,"world","rock"],
+      ["Queen","Another One Bites the Dust",1980,"world","rock party"],
+      ["Lipps Inc.","Funkytown",1980,"world","party"],
+      ["Journey","Don't Stop Believin'",1981,"world","rock"],
+      ["Soft Cell","Tainted Love",1981,"world","party"],
+      ["Phil Collins","In the Air Tonight",1981,"world","rock"],
+      ["Queen","Under Pressure",1981,"world","rock"],
+      ["Survivor","Eye of the Tiger",1982,"world","rock"],
+      ["Michael Jackson","Billie Jean",1982,"world","party"],
+      ["Michael Jackson","Beat It",1982,"world","rock party"],
+      ["Toto","Africa",1982,"world","rock"],
+      ["Joan Jett & the Blackhearts","I Love Rock 'N Roll",1982,"world","rock"],
+      ["Eurythmics","Sweet Dreams (Are Made of This)",1983,"world","party"],
+      ["The Police","Every Breath You Take",1983,"world","rock"],
+      ["Cyndi Lauper","Girls Just Want to Have Fun",1983,"world","party"],
+      ["Bonnie Tyler","Total Eclipse of the Heart",1983,"world",""],
+      ["Nena","99 Luftballons",1983,"world","party"],
+      ["Madonna","Like a Virgin",1984,"world","party"],
+      ["Wham!","Wake Me Up Before You Go-Go",1984,"world","party"],
+      ["Wham!","Last Christmas",1984,"world","party"],
+      ["Prince","Purple Rain",1984,"world","rock"],
+      ["Bruce Springsteen","Born in the U.S.A.",1984,"world","rock"],
+      ["Tina Turner","What's Love Got to Do with It",1984,"world",""],
+      ["Alphaville","Forever Young",1984,"world",""],
+      ["Modern Talking","You're My Heart, You're My Soul",1984,"world","party"],
+      ["a-ha","Take On Me",1985,"world","party"],
+      ["Tears for Fears","Everybody Wants to Rule the World",1985,"world","rock"],
+      ["Dire Straits","Money for Nothing",1985,"world","rock"],
+      ["Whitney Houston","I Wanna Dance with Somebody",1987,"world","party"],
+      ["Bon Jovi","Livin' on a Prayer",1986,"world","rock"],
+      ["Europe","The Final Countdown",1986,"world","rock party"],
+      ["Berlin","Take My Breath Away",1986,"world",""],
+      ["Metallica","Master of Puppets",1986,"world","rock"],
+      ["Modern Talking","Cheri Cheri Lady",1985,"world","party"],
+      ["Rick Astley","Never Gonna Give You Up",1987,"world","party"],
+      ["Guns N' Roses","Sweet Child O' Mine",1987,"world","rock"],
+      ["U2","With or Without You",1987,"world","rock"],
+      ["George Michael","Faith",1987,"world","party"],
+      ["Dirty Dancing","(I've Had) The Time of My Life",1987,"world","party"],
+      ["Bobby McFerrin","Don't Worry Be Happy",1988,"world",""],
+      ["Tracy Chapman","Fast Car",1988,"world",""],
+      ["Kylie Minogue","I Should Be So Lucky",1987,"world","party"],
+      ["Madonna","Like a Prayer",1989,"world","party"],
+      ["Phil Collins","Another Day in Paradise",1989,"world",""],
+      ["Roxette","The Look",1989,"world","rock party"],
+      ["Kaoma","Lambada",1989,"world","party"],
+      ["Technotronic","Pump Up the Jam",1989,"world","party"],
+
+      // === ŚWIATOWE: LATA 90. ===
+      ["Depeche Mode","Enjoy the Silence",1990,"world","rock"],
+      ["MC Hammer","U Can't Touch This",1990,"world","party"],
+      ["Vanilla Ice","Ice Ice Baby",1990,"world","party"],
+      ["Sinéad O'Connor","Nothing Compares 2 U",1990,"world",""],
+      ["AC/DC","Thunderstruck",1990,"world","rock"],
+      ["Scorpions","Wind of Change",1990,"world","rock"],
+      ["Snap!","The Power",1990,"world","party"],
+      ["Nirvana","Smells Like Teen Spirit",1991,"world","rock"],
+      ["Metallica","Nothing Else Matters",1991,"world","rock"],
+      ["Metallica","Enter Sandman",1991,"world","rock"],
+      ["R.E.M.","Losing My Religion",1991,"world","rock"],
+      ["Red Hot Chili Peppers","Under the Bridge",1991,"world","rock"],
+      ["Bryan Adams","(Everything I Do) I Do It for You",1991,"world",""],
+      ["Whitney Houston","I Will Always Love You",1992,"world",""],
+      ["Snap!","Rhythm Is a Dancer",1992,"world","party"],
+      ["Dr. Alban","It's My Life",1992,"world","party"],
+      ["Radiohead","Creep",1992,"world","rock"],
+      ["Rage Against the Machine","Killing in the Name",1992,"world","rock"],
+      ["Haddaway","What Is Love",1993,"world","party"],
+      ["Ace of Base","All That She Wants",1992,"world","party"],
+      ["2 Unlimited","No Limit",1993,"world","party"],
+      ["Culture Beat","Mr. Vain",1993,"world","party"],
+      ["4 Non Blondes","What's Up?",1993,"world","rock"],
+      ["Aerosmith","Cryin'",1993,"world","rock"],
+      ["The Cranberries","Zombie",1994,"world","rock"],
+      ["Green Day","Basket Case",1994,"world","rock"],
+      ["The Offspring","Self Esteem",1994,"world","rock"],
+      ["Corona","The Rhythm of the Night",1993,"world","party"],
+      ["Scatman John","Scatman (Ski-Ba-Bop-Ba-Dop-Bop)",1994,"world","party"],
+      ["Rednex","Cotton Eye Joe",1994,"world","party"],
+      ["Mariah Carey","All I Want for Christmas Is You",1994,"world","party"],
+      ["Coolio","Gangsta's Paradise",1995,"world",""],
+      ["Oasis","Wonderwall",1995,"world","rock"],
+      ["Los del Río","Macarena",1995,"world","party"],
+      ["Robert Miles","Children",1995,"world","party"],
+      ["Spice Girls","Wannabe",1996,"world","party"],
+      ["Gala","Freed from Desire",1996,"world","party"],
+      ["No Doubt","Don't Speak",1996,"world","rock"],
+      ["The Prodigy","Firestarter",1996,"world","party rock"],
+      ["2Pac","California Love",1995,"world",""],
+      ["Aqua","Barbie Girl",1997,"world","party"],
+      ["Backstreet Boys","Everybody (Backstreet's Back)",1997,"world","party"],
+      ["The Verve","Bitter Sweet Symphony",1997,"world","rock"],
+      ["Blur","Song 2",1997,"world","rock"],
+      ["Céline Dion","My Heart Will Go On",1997,"world",""],
+      ["Natalie Imbruglia","Torn",1997,"world",""],
+      ["Britney Spears","...Baby One More Time",1998,"world","party"],
+      ["Cher","Believe",1998,"world","party"],
+      ["Vengaboys","Boom, Boom, Boom, Boom!!",1998,"world","party"],
+      ["Goo Goo Dolls","Iris",1998,"world","rock"],
+      ["Aerosmith","I Don't Want to Miss a Thing",1998,"world","rock"],
+      ["Eiffel 65","Blue (Da Ba Dee)",1998,"world","party"],
+      ["Red Hot Chili Peppers","Californication",1999,"world","rock"],
+      ["Backstreet Boys","I Want It That Way",1999,"world","party"],
+      ["Lou Bega","Mambo No. 5",1999,"world","party"],
+      ["Ricky Martin","Livin' la Vida Loca",1999,"world","party"],
+      ["Bloodhound Gang","The Bad Touch",1999,"world","party rock"],
+      ["Darude","Sandstorm",1999,"world","party"],
+      ["Gigi D'Agostino","L'Amour Toujours",1999,"world","party"],
+      ["Blink-182","All the Small Things",1999,"world","rock"],
+      ["Alice Deejay","Better Off Alone",1999,"world","party"],
+
+      // === ŚWIATOWE: 2000–2009 ===
+      ["Eminem","The Real Slim Shady",2000,"world",""],
+      ["Linkin Park","In the End",2000,"world","rock"],
+      ["Bon Jovi","It's My Life",2000,"world","rock"],
+      ["Britney Spears","Oops!...I Did It Again",2000,"world","party"],
+      ["Coldplay","Yellow",2000,"world","rock"],
+      ["ATC","Around the World (La La La La La)",2000,"world","party"],
+      ["Modjo","Lady (Hear Me Tonight)",2000,"world","party"],
+      ["Kylie Minogue","Can't Get You Out of My Head",2001,"world","party"],
+      ["System of a Down","Chop Suey!",2001,"world","rock"],
+      ["Shakira","Whenever, Wherever",2001,"world","party"],
+      ["Gorillaz","Clint Eastwood",2001,"world","rock"],
+      ["Nickelback","How You Remind Me",2001,"world","rock"],
+      ["Eminem","Lose Yourself",2002,"world",""],
+      ["Avril Lavigne","Complicated",2002,"world","rock"],
+      ["Las Ketchup","The Ketchup Song (Aserejé)",2002,"world","party"],
+      ["t.A.T.u.","All the Things She Said",2002,"world","party"],
+      ["Coldplay","Clocks",2002,"world","rock"],
+      ["OutKast","Hey Ya!",2003,"world","party"],
+      ["Beyoncé","Crazy in Love",2003,"world","party"],
+      ["50 Cent","In Da Club",2003,"world","party"],
+      ["Evanescence","Bring Me to Life",2003,"world","rock"],
+      ["Linkin Park","Numb",2003,"world","rock"],
+      ["The White Stripes","Seven Nation Army",2003,"world","rock"],
+      ["O-Zone","Dragostea Din Tei",2003,"world","party"],
+      ["Black Eyed Peas","Where Is the Love?",2003,"world",""],
+      ["Green Day","Boulevard of Broken Dreams",2004,"world","rock"],
+      ["Usher","Yeah!",2004,"world","party"],
+      ["The Killers","Mr. Brightside",2004,"world","rock party"],
+      ["Eric Prydz","Call on Me",2004,"world","party"],
+      ["Gwen Stefani","Hollaback Girl",2005,"world","party"],
+      ["Madonna","Hung Up",2005,"world","party"],
+      ["James Blunt","You're Beautiful",2005,"world",""],
+      ["Crazy Frog","Axel F",2005,"world","party"],
+      ["Shakira","Hips Don't Lie",2006,"world","party"],
+      ["Gnarls Barkley","Crazy",2006,"world",""],
+      ["Nelly Furtado","Say It Right",2006,"world","party"],
+      ["Cascada","Everytime We Touch",2005,"world","party"],
+      ["Basshunter","Boten Anna",2006,"world","party"],
+      ["Rihanna","Umbrella",2007,"world","party"],
+      ["Amy Winehouse","Rehab",2006,"world",""],
+      ["Timbaland","Apologize",2007,"world",""],
+      ["Flo Rida","Low",2007,"world","party"],
+      ["Katy Perry","I Kissed a Girl",2008,"world","party"],
+      ["Lady Gaga","Poker Face",2008,"world","party"],
+      ["Coldplay","Viva la Vida",2008,"world","rock"],
+      ["Kings of Leon","Sex on Fire",2008,"world","rock"],
+      ["MGMT","Kids",2008,"world","party"],
+      ["Lady Gaga","Bad Romance",2009,"world","party"],
+      ["Black Eyed Peas","I Gotta Feeling",2009,"world","party"],
+      ["Pitbull","I Know You Want Me",2009,"world","party"],
+      ["David Guetta","Sexy Bitch",2009,"world","party"],
+      ["Stromae","Alors on danse",2009,"world","party"],
+
+      // === ŚWIATOWE: 2010–2024 ===
+      ["Adele","Rolling in the Deep",2010,"world",""],
+      ["Shakira","Waka Waka (This Time for Africa)",2010,"world","party"],
+      ["Eminem","Love the Way You Lie",2010,"world",""],
+      ["Katy Perry","Firework",2010,"world","party"],
+      ["Bruno Mars","Just the Way You Are",2010,"world",""],
+      ["Gotye","Somebody That I Used to Know",2011,"world",""],
+      ["Avicii","Levels",2011,"world","party"],
+      ["LMFAO","Party Rock Anthem",2011,"world","party"],
+      ["Rihanna","We Found Love",2011,"world","party"],
+      ["Michel Teló","Ai Se Eu Te Pego",2011,"world","party"],
+      ["PSY","Gangnam Style",2012,"world","party"],
+      ["Carly Rae Jepsen","Call Me Maybe",2012,"world","party"],
+      ["Imagine Dragons","Radioactive",2012,"world","rock"],
+      ["Macklemore & Ryan Lewis","Thrift Shop",2012,"world","party"],
+      ["Loreen","Euphoria",2012,"world","party"],
+      ["Daft Punk","Get Lucky",2013,"world","party"],
+      ["Avicii","Wake Me Up",2013,"world","party"],
+      ["Pharrell Williams","Happy",2013,"world","party"],
+      ["Arctic Monkeys","Do I Wanna Know?",2013,"world","rock"],
+      ["Hozier","Take Me to Church",2013,"world","rock"],
+      ["Mark Ronson","Uptown Funk",2014,"world","party"],
+      ["Taylor Swift","Shake It Off",2014,"world","party"],
+      ["Sia","Chandelier",2014,"world",""],
+      ["Ed Sheeran","Thinking Out Loud",2014,"world",""],
+      ["Adele","Hello",2015,"world",""],
+      ["Major Lazer","Lean On",2015,"world","party"],
+      ["Justin Bieber","Sorry",2015,"world","party"],
+      ["Alan Walker","Faded",2015,"world","party"],
+      ["Twenty One Pilots","Stressed Out",2015,"world","rock"],
+      ["The Weeknd","Starboy",2016,"world","party"],
+      ["Justin Timberlake","Can't Stop the Feeling!",2016,"world","party"],
+      ["Sia","Cheap Thrills",2016,"world","party"],
+      ["Luis Fonsi","Despacito",2017,"world","party"],
+      ["Ed Sheeran","Shape of You",2017,"world","party"],
+      ["Imagine Dragons","Believer",2017,"world","rock"],
+      ["Camila Cabello","Havana",2017,"world","party"],
+      ["Dua Lipa","New Rules",2017,"world","party"],
+      ["Lady Gaga","Shallow",2018,"world",""],
+      ["Calvin Harris","One Kiss",2018,"world","party"],
+      ["Ava Max","Sweet but Psycho",2018,"world","party"],
+      ["The Weeknd","Blinding Lights",2019,"world","party"],
+      ["Billie Eilish","bad guy",2019,"world",""],
+      ["Tones and I","Dance Monkey",2019,"world","party"],
+      ["Lil Nas X","Old Town Road",2019,"world",""],
+      ["Dua Lipa","Don't Start Now",2019,"world","party"],
+      ["Harry Styles","Watermelon Sugar",2019,"world",""],
+      ["Glass Animals","Heat Waves",2020,"world",""],
+      ["Dua Lipa","Levitating",2020,"world","party"],
+      ["Olivia Rodrigo","drivers license",2021,"world",""],
+      ["Måneskin","Beggin'",2021,"world","rock"],
+      ["The Kid LAROI","Stay",2021,"world","party"],
+      ["Adele","Easy on Me",2021,"world",""],
+      ["Harry Styles","As It Was",2022,"world",""],
+      ["David Guetta","I'm Good (Blue)",2022,"world","party"],
+      ["Taylor Swift","Anti-Hero",2022,"world",""],
+      ["Miley Cyrus","Flowers",2023,"world","party"],
+      ["Loreen","Tattoo",2023,"world","party"],
+      ["Dua Lipa","Houdini",2023,"world","party"],
+      ["Tate McRae","greedy",2023,"world","party"],
+      ["Sabrina Carpenter","Espresso",2024,"world","party"],
+      ["Billie Eilish","BIRDS OF A FEATHER",2024,"world",""],
+      ["Benson Boone","Beautiful Things",2024,"world","rock"],
+      ["Teddy Swims","Lose Control",2023,"world",""],
+      ["Lady Gaga","Die With A Smile",2024,"world",""],
+      ["ROSÉ","APT.",2024,"world","party"],
+      ["Chappell Roan","Good Luck, Babe!",2024,"world","party"],
+      ["Shaboozey","A Bar Song (Tipsy)",2024,"world","party"],
+
+      // === ŚWIATOWE: 2025–2026 ===
+      ["Lady Gaga","Abracadabra",2025,"world","party"],
+      ["Alex Warren","Ordinary",2025,"world",""],
+      ["Sabrina Carpenter","Manchild",2025,"world","party"],
+      ["Bad Bunny","DtMF",2025,"world","party"],
+      ["Doechii","Anxiety",2025,"world",""],
+      ["Tate McRae","Sports car",2025,"world","party"],
+      ["Ed Sheeran","Azizam",2025,"world","party"],
+      ["Miley Cyrus","End of the World",2025,"world",""],
+      ["Taylor Swift","The Fate of Ophelia",2025,"world",""],
+      ["sombr","back to friends",2025,"world","rock"],
+      ["Lorde","What Was That",2025,"world",""],
+      ["Chappell Roan","The Giver",2025,"world",""],
+      ["Bruno Mars","I Just Might",2026,"world","party"],
+      ["Harry Styles","Aperture",2026,"world",""],
+      ["Taylor Swift","Opalite",2025,"world",""],
+
+      // === POLSKIE: KLASYKI, ROCK, POP, IMPREZOWE (1967–2026) ===
+      ["Czesław Niemen","Dziwny jest ten świat",1967,"pl","rock"],
+      ["Czerwone Gitary","Tak bardzo się starałem",1968,"pl","rock"],
+      ["Czerwone Gitary","Kwiaty we włosach",1968,"pl",""],
+      ["Marek Grechuta","Dni, których nie znamy",1971,"pl",""],
+      ["Maryla Rodowicz","Małgośka",1973,"pl",""],
+      ["Anna Jantar","Tyle słońca w całym mieście",1974,"pl",""],
+      ["Dwa Plus Jeden","Chodź, pomaluj mój świat",1972,"pl",""],
+      ["Zbigniew Wodecki","Zacznij od Bacha",1978,"pl",""],
+      ["Krzysztof Krawczyk","Parostatek",1978,"pl","party"],
+      ["Krzysztof Krawczyk","Bo jesteś ty",2001,"pl",""],
+      ["Maanam","Boskie Buenos",1980,"pl","rock"],
+      ["Perfect","Nie płacz Ewka",1981,"pl","rock"],
+      ["Perfect","Autobiografia",1982,"pl","rock"],
+      ["Budka Suflera","Jolka, Jolka pamiętasz",1982,"pl","rock"],
+      ["Lombard","Przeżyj to sam",1982,"pl","rock"],
+      ["Lady Pank","Mniej niż zero",1983,"pl","rock"],
+      ["Lady Pank","Kryzysowa narzeczona",1983,"pl","rock"],
+      ["Lady Pank","Zawsze tam gdzie ty",1990,"pl","rock"],
+      ["Maanam","Kocham Cię, kochanie moje",1983,"pl","rock"],
+      ["Lombard","Szklana pogoda",1983,"pl","rock"],
+      ["Republika","Biała flaga",1982,"pl","rock"],
+      ["Kombi","Słodkiego, miłego życia",1984,"pl","party"],
+      ["Kombi","Black and White",1985,"pl","party"],
+      ["Dżem","Whisky",1985,"pl","rock"],
+      ["Dżem","Wehikuł czasu",1989,"pl","rock"],
+      ["Dżem","Sen o Victorii",1991,"pl","rock"],
+      ["Papa Dance","Nasz Disneyland",1988,"pl","party"],
+      ["Kult","Arahja",1988,"pl","rock"],
+      ["Kult","Polska",1988,"pl","rock"],
+      ["Kult","Gdy nie ma dzieci",1998,"pl","rock"],
+      ["Kult","Baranek",1993,"pl","rock"],
+      ["Sztywny Pal Azji","Wieża radości, wieża samotności",1987,"pl","rock"],
+      ["Bajm","Biała armia",1990,"pl","rock"],
+      ["Bajm","Co mi Panie dasz",1983,"pl","rock"],
+      ["Chłopcy z Placu Broni","Kocham wolność",1990,"pl","rock"],
+      ["T.Love","Warszawa",1991,"pl","rock"],
+      ["T.Love","Chłopaki nie płaczą",1997,"pl","rock"],
+      ["Wilki","Son of the Blue Sky",1992,"pl","rock"],
+      ["Wilki","Baśka",2002,"pl","rock party"],
+      ["Hey","Teksański",1993,"pl","rock"],
+      ["Hey","Moja i Twoja nadzieja",1993,"pl","rock"],
+      ["Varius Manx","Zanim zrozumiesz",1994,"pl",""],
+      ["Varius Manx","Orła cień",1996,"pl",""],
+      ["Edyta Bartosiewicz","Sen",1994,"pl","rock"],
+      ["Edyta Górniak","To nie ja!",1994,"pl",""],
+      ["IRA","Nadzieja",1991,"pl","rock"],
+      ["Elektryczne Gitary","Kiler",1997,"pl","rock"],
+      ["Budka Suflera","Takie tango",1997,"pl","party"],
+      ["Boys","Jesteś szalona",1997,"pl","party"],
+      ["Kayah","Prawy do lewego",1999,"pl","party"],
+      ["Myslovitz","Długość dźwięku samotności",1999,"pl","rock"],
+      ["Golec uOrkiestra","Ściernisko",2000,"pl","party"],
+      ["Golec uOrkiestra","Lornetka",2000,"pl","party"],
+      ["Brathanki","Czerwone korale",2000,"pl","party"],
+      ["Ich Troje","Powiedz",2001,"pl","party"],
+      ["Ich Troje","A wszystko to...",2001,"pl","party"],
+      ["Łzy","Agnieszka już dawno...",2001,"pl","rock"],
+      ["Virgin","Dżaga",2004,"pl","party"],
+      ["Kombii","Pokolenie",2004,"pl","party"],
+      ["Sistars","Sutra",2004,"pl",""],
+      ["Ania Dąbrowska","Tego chciałam",2004,"pl",""],
+      ["Feel","A gdy jest już ciemno",2007,"pl","rock"],
+      ["Doda","Nie daj się",2008,"pl","party"],
+      ["Agnieszka Chylińska","Nie mogę Cię zapomnieć",2009,"pl","party"],
+      ["Enej","Radio Hello",2011,"pl","party"],
+      ["Enej","Skrzydlate ręce",2012,"pl","party"],
+      ["Sylwia Grzeszczak","Małe rzeczy",2011,"pl",""],
+      ["Sylwia Grzeszczak","Tamta dziewczyna",2016,"pl",""],
+      ["Weekend","Ona tańczy dla mnie",2012,"pl","party"],
+      ["Dawid Podsiadło","Trójkąty i kwadraty",2013,"pl",""],
+      ["Dawid Podsiadło","Małomiasteczkowy",2018,"pl","party"],
+      ["Dawid Podsiadło","Nie ma fal",2018,"pl",""],
+      ["Dawid Podsiadło","Mori",2022,"pl",""],
+      ["Akcent","Przez twe oczy zielone",2014,"pl","party"],
+      ["Kortez","Zostań",2015,"pl",""],
+      ["Brodka","Granda",2010,"pl",""],
+      ["Sławomir","Miłość w Zakopanem",2017,"pl","party"],
+      ["Męskie Granie Orkiestra","Początek",2018,"pl","rock party"],
+      ["Męskie Granie Orkiestra","I Ciebie też, bardzo",2021,"pl","party"],
+      ["Sanah","Szampan",2020,"pl","party"],
+      ["Sanah","Ale jazz!",2021,"pl","party"],
+      ["Sanah","Ostatnia nadzieja",2022,"pl",""],
+      ["Daria Zawiałow","Hej Hej!",2019,"pl","rock"],
+      ["Kwiat Jabłoni","Dziś późno pójdę spać",2018,"pl",""],
+      ["Vito Bambino","Etna",2023,"pl",""],
+      ["Sylwia Grzeszczak","Och i ach",2024,"pl","party"],
+      ["Dawid Podsiadło","samoloty",2025,"pl",""],
+      ["Wiktor Dyduła","Tam słońce, gdzie my",2024,"pl",""],
+      ["Oskar Cyms","Cały czas",2024,"pl","party"],
+
+      // === POLSKI RAP / HIP-HOP ===
+      ["Liroy","Scyzoryk",1995,"pl","rap"],
+      ["Kaliber 44","Plus i minus",1996,"pl","rap"],
+      ["Paktofonika","Jestem Bogiem",2000,"pl","rap"],
+      ["Paktofonika","Chwile ulotne",2000,"pl","rap"],
+      ["Peja","Głucha noc",2001,"pl","rap"],
+      ["WWO","Damy radę",2002,"pl","rap"],
+      ["Jeden Osiem L","Jak zapomnieć",2003,"pl","rap"],
+      ["Mezo","Ważne",2005,"pl","rap"],
+      ["O.S.T.R.","Tabasko",2002,"pl","rap"],
+      ["Sokół","W aucie",2007,"pl","rap party"],
+      ["GrubSon","Na szczycie",2009,"pl","rap"],
+      ["Pezet","Noc i dzień",2007,"pl","rap"],
+      ["Pezet","Magenta",2019,"pl","rap"],
+      ["Taco Hemingway","Następna stacja",2015,"pl","rap"],
+      ["Taco Hemingway","Deszcz na betonie",2016,"pl","rap"],
+      ["Taconafide","Tamagotchi",2018,"pl","rap party"],
+      ["Quebonafide","Candy",2017,"pl","rap"],
+      ["Quebonafide","Bubbletea",2020,"pl","rap"],
+      ["PRO8L3M","2040",2016,"pl","rap"],
+      ["Bedoes","Chłopaki nie płaczą",2019,"pl","rap"],
+      ["Mata","Patointeligencja",2019,"pl","rap"],
+      ["Mata","Kiss cam (podryw roku)",2021,"pl","rap party"],
+      ["Sobel","Impreza",2020,"pl","rap party"],
+      ["Sobel","Fiołkowe pole",2021,"pl","rap"],
+      ["Sobel","KOCHASZ?",2025,"pl","rap party"],
+      ["Sobel","CAŁE LATO",2025,"pl","rap party"],
+      ["White 2115","California",2018,"pl","rap party"],
+      ["OKI","Jeżyk!",2022,"pl","rap party"],
+      ["Kizo","Disney",2021,"pl","rap party"],
+      ["Young Leosia","Szklanki",2021,"pl","rap party"],
+      ["Bambi","IRL",2023,"pl","rap"],
+      ["Gibbs","Stan",2023,"pl","rap"],
+      ["Szpaku","Goryl",2019,"pl","rap"],
+      ["Taco Hemingway","1-800-OŚWIECENIE",2023,"pl","rap"],
+      ["Mata","KAMIKAZE",2025,"pl","rap party"]
+    ];
+
+    // Przekształcenie bazy do wygodnych obiektów
+    const SONG_DB = RAW_SONGS.map((row, idx) => ({
+      id: idx + 1,
+      artist: row[0],
+      title: row[1],
+      year: row[2],
+      pack: row[3], // 'world' | 'pl'
+      tags: (row[4] || '').split(' ').filter(Boolean)
+    }));
+
+    const CATEGORIES = [
+      { id: 'mix',   icon: '🌍', name: 'Mix Hitów', sub: 'Cała baza', filter: () => true },
+      { id: 'world', icon: '🎵', name: 'Światowe', sub: '1957–2026', filter: s => s.pack === 'world' },
+      { id: 'pl',    icon: '🇵🇱', name: 'Polskie', sub: '1967–2025', filter: s => s.pack === 'pl' },
+      { id: 'retro', icon: '📼', name: 'Lata 80. i 90.', sub: '1980–1999', filter: s => s.year >= 1980 && s.year <= 1999 },
+      { id: 'rock',  icon: '🎸', name: 'Rock', sub: 'Klasyki + PL', filter: s => s.tags.includes('rock') },
+      { id: 'party', icon: '🪩', name: 'Imprezowe', sub: 'Dance / Hity', filter: s => s.tags.includes('party') },
+      { id: 'rap',   icon: '🎤', name: 'Polski Rap', sub: 'Hip-Hop PL', filter: s => s.tags.includes('rap') },
+      { id: 'mod',   icon: '⚡', name: 'Hity 2000+', sub: '2000–2026', filter: s => s.year >= 2000 }
+    ];
+
+    const PLAYER_COLORS = ['#ff2e93', '#00e5ff', '#fbbf24', '#10b981', '#a855f7', '#fb7185'];
+    const DEFAULT_COVER_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2e93"/><stop offset="100%" stop-color="#00e5ff"/></linearGradient></defs><rect width="120" height="120" rx="18" fill="#15132c"/><circle cx="60" cy="60" r="42" fill="#0b0a18" stroke="url(#g)" stroke-width="4"/><circle cx="60" cy="60" r="14" fill="url(#g)"/><circle cx="60" cy="60" r="4" fill="#0b0a18"/></svg>`
+    );
+
+    /* =========================================================================
+       2. EFEKTY DŹWIĘKOWE UI (Web Audio API — bez zewnętrznych plików)
+       ========================================================================= */
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.02);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      tap: () => playTone(520, 0.06, 'triangle', 0.05),
+      lock: () => { playTone(440, 0.08, 'sine', 0.07); playTone(660, 0.1, 'sine', 0.07, 0.06); },
+      ok: () => { playTone(523.25, 0.12, 'triangle', 0.09); playTone(659.25, 0.12, 'triangle', 0.09, 0.09); playTone(783.99, 0.22, 'triangle', 0.1, 0.18); },
+      miss: () => { playTone(260, 0.16, 'sawtooth', 0.07); playTone(195, 0.25, 'sawtooth', 0.07, 0.14); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.1, i * 0.1)); }
+    };
+
+    /* =========================================================================
+       3. SILNIK AUDIO — PRIORYTET ITUNES + OSTRY FILTR REMIXÓW / PRZERÓBEK
+       ========================================================================= */
+    const songAudio = document.getElementById('songAudio');
+    let iosAudioUnlocked = false;
+    let currentPreviewUrl = null;
+    let isAudioPlaying = false;
+    let audioLoadToken = 0;
+
+    // Odblokowanie <audio> pod iOS Safari podczas pierwszego gestu użytkownika
+    function unlockAudioForIOS() {
+      if (iosAudioUnlocked) return;
+      try {
+        getAudioCtx();
+        const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        if (!songAudio.src || songAudio.paused) {
+          const prevSrc = songAudio.getAttribute('src');
+          if (!prevSrc) {
+            songAudio.src = silentWav;
+            const p = songAudio.play();
+            if (p && p.then) {
+              p.then(() => {
+                songAudio.pause();
+                iosAudioUnlocked = true;
+              }).catch(() => {});
+            }
+          } else {
+            iosAudioUnlocked = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ł/g, 'l')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const BANNED_KEYWORDS = [
+      'karaoke', 'tribute', 'instrumental', 'lullaby', 'ringtone', 'cover',
+      'made famous', 'in the style of', '8 bit', '8-bit', 'chiptune',
+      'piano version', 'acoustic version', 'workout', 'fitness',
+      'remix', 'rmx', 'bootleg', 'megamix', 'club mix', 'dj mix', 'extended mix',
+      'sped up', 'slowed', 'reverb', 'nightcore', 'mashup', 'parody', 'parodia',
+      'przerobka', 'live at', 'live from', 'unplugged', 'symphonic', 'orchestra',
+      'soundalike', 'hit crew', 'party tyme', 'prosource', 'ameritz', 'midi',
+      'backing track', 'a cappella', 'acapella', 'lofi', 'lo fi', 'bossa nova',
+      'chillout', 'hardstyle', 'techno', 'metal version', 'punk goes', 'gregorian',
+      'kidz bop', 'music box', 'babies', 'sleep'
+    ];
+
+    /**
+     * Wybiera najbardziej autentyczne, oryginalne nagranie z listy wyników iTunes lub Deezer.
+     * Bezwzględnie odrzuca przeróbki, remixy i covery (np. fałszywe wersje "Boys - Jesteś szalona").
+     */
+    function pickBestTrack(items, song, source) {
+      if (!Array.isArray(items) || items.length === 0) return null;
+
+      const targetArtist = normalizeText(song.artist);
+      const targetTitle = normalizeText(song.title);
+      const targetFull = `${targetArtist} ${targetTitle}`;
+      const artistWords = targetArtist.split(' ').filter(w => w.length > 1);
+      const titleWords = targetTitle.split(' ').filter(w => w.length > 1);
+
+      let best = null;
+      let bestScore = -9999;
+
+      for (const item of items) {
+        const previewUrl = source === 'itunes' ? item.previewUrl : item.preview;
+        if (!previewUrl || typeof previewUrl !== 'string') continue;
+
+        const rawTitle = source === 'itunes' ? (item.trackName || '') : (item.title || '');
+        const rawArtist = source === 'itunes' ? (item.artistName || '') : (item.artist && item.artist.name ? item.artist.name : '');
+        const rawAlbum = source === 'itunes' ? (item.collectionName || '') : (item.album && item.album.title ? item.album.title : '');
+
+        const candTitle = normalizeText(rawTitle);
+        const candArtist = normalizeText(rawArtist);
+        const candAlbum = normalizeText(rawAlbum);
+        const candAll = `${candTitle} ${candArtist} ${candAlbum}`;
+
+        // 1. Sprawdź zakazane słowa (przeróbki, remixy, karaoke, covery) — chyba że oryginał ma to słowo
+        let hasBanned = false;
+        for (const bad of BANNED_KEYWORDS) {
+          if (candAll.includes(bad) && !targetFull.includes(bad)) {
+            hasBanned = true;
+            break;
+          }
+        }
+        if (hasBanned) continue;
+
+        let score = 0;
+
+        // 2. Ocena zgodności ARTYSTY (kluczowe przeciwko coverom i podróbkom!)
+        if (candArtist === targetArtist) {
+          score += 120;
+        } else if (candArtist.startsWith(targetArtist + ' ') || candArtist.includes(targetArtist)) {
+          score += 85;
+        } else if (targetArtist.includes(candArtist) && candArtist.length >= 3) {
+          score += 70;
+        } else {
+          // Policz wspólne słowa artysty
+          const matchedArtistWords = artistWords.filter(w => candArtist.includes(w));
+          if (matchedArtistWords.length === 0) {
+            // Brak zgodności artysty = niemal na pewno cover lub inny wykonawca!
+            continue;
+          }
+          score += Math.round((matchedArtistWords.length / Math.max(1, artistWords.length)) * 60);
+        }
+
+        // 3. Ocena zgodności TYTUŁU
+        // Usuń dopiski typu "(Remastered 2011)" tylko do porównania czystego tytułu
+        const cleanCandTitle = candTitle
+          .replace(/\b(remaster|remastered|single|version|album|original|radio|edit|mono|stereo|\d{4})\b/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (cleanCandTitle === targetTitle || candTitle === targetTitle) {
+          score += 120;
+        } else if (candTitle.startsWith(targetTitle) || candTitle.includes(targetTitle)) {
+          score += 85;
+        } else {
+          const matchedTitleWords = titleWords.filter(w => candTitle.includes(w));
+          if (matchedTitleWords.length === 0) continue;
+          const ratio = matchedTitleWords.length / Math.max(1, titleWords.length);
+          if (ratio < 0.5) continue;
+          score += Math.round(ratio * 70);
+        }
+
+        // 4. Premia za czysty, krótki tytuł bez podejrzanych dopisków
+        if (rawTitle.includes('(') && !song.title.includes('(') && !candTitle.includes('remaster')) {
+          score -= 18;
+        }
+        if (candTitle.includes('dj ') && !targetFull.includes('dj')) {
+          score -= 60;
+        }
+        if (Math.abs(cleanCandTitle.length - targetTitle.length) <= 3) {
+          score += 15;
+        }
+
+        // 5. Premia za zbliżony rok w iTunes (oryginalne wydanie vs składanka)
+        let apiYear = null;
+        if (source === 'itunes' && item.releaseDate) {
+          const y = parseInt(item.releaseDate.slice(0, 4), 10);
+          if (!isNaN(y)) {
+            apiYear = y;
+            if (Math.abs(y - song.year) <= 2) score += 18;
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          let artwork = DEFAULT_COVER_SVG;
+          if (source === 'itunes' && item.artworkUrl100) {
+            artwork = item.artworkUrl100.replace('100x100bb', '300x300bb');
+          } else if (source === 'deezer' && item.album) {
+            artwork = item.album.cover_medium || item.album.cover_big || item.album.cover || DEFAULT_COVER_SVG;
+          }
+          best = {
+            previewUrl,
+            artwork,
+            apiYear,
+            provider: source === 'itunes' ? 'iTunes' : 'Deezer',
+            matchedTitle: rawTitle,
+            matchedArtist: rawArtist,
+            score
+          };
+        }
+      }
+
+      // Akceptujemy tylko pewne, autentyczne dopasowania (minimum 110 pkt)
+      return best && best.score >= 110 ? best : null;
+    }
+
+    function fetchJsonTimeout(url, timeoutMs = 4200) {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { signal: controller.signal, cache: 'no-store' })
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .finally(() => clearTimeout(t));
+    }
+
+    function fetchJsonp(url, callbackParam = 'callback', timeoutMs = 4200) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__hitster_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP error'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}${callbackParam}=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function queryItunes(query, country) {
+      const nonce = Date.now() + '' + Math.floor(Math.random() * 999);
+      const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=16&country=${country}&_cb=${nonce}`;
+
+      // Najpierw standardowe fetch() z pominięciem zepsutego cache CORS
+      try {
+        const data = await fetchJsonTimeout(baseUrl, 4000);
+        if (data && Array.isArray(data.results)) return data.results;
+      } catch (_) {}
+
+      // Zapasowo iTunes JSONP
+      try {
+        const data = await fetchJsonp(baseUrl, 'callback', 3600);
+        if (data && Array.isArray(data.results)) return data.results;
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function queryDeezerFallback(song) {
+      // Najpierw ścisłe wyszukiwanie po artyście i tytule (eliminuje remixy!)
+      const strictQ = `artist:"${song.artist}" track:"${song.title}"`;
+      const looseQ = `${song.artist} ${song.title}`;
+
+      for (const q of [strictQ, looseQ]) {
+        try {
+          const url = `https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=12&output=jsonp`;
+          const data = await fetchJsonp(url, 'callback', 4000);
+          if (data && Array.isArray(data.data) && data.data.length > 0) {
+            const match = pickBestTrack(data.data, song, 'deezer');
+            if (match) return match;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    /**
+     * ZAWSZE próbuje najpierw iTunes (PL, potem US dla światowych),
+     * a dopiero gdy iTunes nie ma oryginalnego nagrania lub nie odpowiada — sięga po Deezer.
+     */
+    async function resolveTrackMedia(song) {
+      const query = `${song.artist} ${song.title}`;
+
+      // 1. PRIORYTET: iTunes PL
+      const itunesPL = await queryItunes(query, 'PL');
+      if (itunesPL) {
+        const matchPL = pickBestTrack(itunesPL, song, 'itunes');
+        if (matchPL) return matchPL;
+      }
+
+      // 2. PRIORYTET: iTunes US (dla utworów światowych lub gdy brak w katalogu PL)
+      if (song.pack === 'world' || !itunesPL) {
+        const itunesUS = await queryItunes(query, 'US');
+        if (itunesUS) {
+          const matchUS = pickBestTrack(itunesUS, song, 'itunes');
+          if (matchUS) return matchUS;
+        }
+      }
+
+      // 3. ZAPAS: Deezer JSONP (z tym samym ostrym filtrem na oryginał!)
+      const dzMatch = await queryDeezerFallback(song);
+      if (dzMatch) return dzMatch;
+
+      return null;
+    }
+
+    function stopAudio() {
+      try {
+        songAudio.pause();
+        if (songAudio.readyState > 0) songAudio.currentTime = 0;
+      } catch (_) {}
+      isAudioPlaying = false;
+      updateAudioUI();
+    }
+
+    function loadAndPlayPreview(previewUrl, provider, autoPlay = true) {
+      currentPreviewUrl = previewUrl;
+      const token = ++audioLoadToken;
+
+      try {
+        songAudio.pause();
+        songAudio.src = previewUrl;
+        songAudio.load();
+      } catch (_) {}
+
+      const badge = document.getElementById('audioSourceBadge');
+      badge.textContent = provider || 'iTunes';
+      badge.className = 'source-badge ' + (provider === 'Deezer' ? 'deezer' : 'itunes');
+
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('timeLabel').textContent = '0:00';
+      document.getElementById('btnPlayPause').disabled = false;
+      document.getElementById('btnRetryAudio').classList.add('hidden');
+      document.getElementById('audioStatusText').textContent = 'Gotowy — kliknij ▶ aby słuchać';
+
+      if (autoPlay) {
+        const p = songAudio.play();
+        if (p && p.then) {
+          p.then(() => {
+            if (token !== audioLoadToken) return;
+            isAudioPlaying = true;
+            document.getElementById('audioStatusText').textContent = 'Odtwarzanie ukrytego hitu...';
+            updateAudioUI();
+          }).catch(() => {
+            if (token !== audioLoadToken) return;
+            // iOS Safari potrafi zablokować autostart po asynchronicznym fetch — pokaż pulsujący Play
+            isAudioPlaying = false;
+            document.getElementById('audioStatusText').textContent = 'Dotknij ▶ aby uruchomić muzykę';
+            updateAudioUI(true);
+          });
+        }
+      } else {
+        updateAudioUI(true);
+      }
+    }
+
+    function togglePlayPause() {
+      unlockAudioForIOS();
+      if (!currentPreviewUrl) return;
+      SFX.tap();
+      if (songAudio.paused) {
+        const p = songAudio.play();
+        if (p && p.then) {
+          p.then(() => {
+            isAudioPlaying = true;
+            document.getElementById('audioStatusText').textContent = 'Odtwarzanie ukrytego hitu...';
+            updateAudioUI();
+          }).catch(() => {
+            showToast('Dotknij jeszcze raz, aby uruchomić audio.', 'warn');
+          });
+        }
+      } else {
+        songAudio.pause();
+        isAudioPlaying = false;
+        document.getElementById('audioStatusText').textContent = 'Wstrzymano';
+        updateAudioUI();
+      }
+    }
+
+    function updateAudioUI(pulseHint = false) {
+      const btn = document.getElementById('btnPlayPause');
+      const icon = document.getElementById('vinylIcon');
+      const eq = document.getElementById('eqBars');
+      btn.classList.toggle('spinning', isAudioPlaying);
+      btn.classList.toggle('pulse-play', !isAudioPlaying && pulseHint);
+      eq.classList.toggle('active', isAudioPlaying);
+      icon.textContent = isAudioPlaying ? '❚❚' : '▶';
+    }
+
+    songAudio.addEventListener('timeupdate', () => {
+      const dur = songAudio.duration && isFinite(songAudio.duration) ? songAudio.duration : 30;
+      const cur = songAudio.currentTime || 0;
+      const pct = Math.min(100, (cur / dur) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      const s = Math.floor(cur);
+      document.getElementById('timeLabel').textContent = `0:${s < 10 ? '0' + s : s}`;
+    });
+
+    songAudio.addEventListener('ended', () => {
+      isAudioPlaying = false;
+      document.getElementById('audioStatusText').textContent = 'Fragment zakończony — kliknij ↺';
+      updateAudioUI();
+    });
+
+    songAudio.addEventListener('error', () => {
+      if (!currentPreviewUrl) return;
+      isAudioPlaying = false;
+      updateAudioUI();
+      document.getElementById('audioStatusText').textContent = 'Błąd odtwarzania próbki';
+      document.getElementById('btnRetryAudio').classList.remove('hidden');
+    });
+
+    /* =========================================================================
+       4. STAN APLIKACJI (SOLO + MULTIPLAYER P2P)
+       ========================================================================= */
+    const state = {
+      mode: 'solo', // 'solo' | 'multi'
+      selectedPackSolo: 'mix',
+      soloGoal: 10,
+      selectedPackMulti: 'mix',
+      multiAudioMode: 'all', // 'all' | 'host'
+
+      // Wspólny stan rozgrywki lokalnego gracza
+      phase: 'idle', // 'loading' | 'guessing' | 'locked' | 'reveal' | 'ended'
+      timeline: [],  // [{ id, artist, title, year, artwork }]
+      selectedSlot: null,
+      lastAddedCardId: null,
+      missCorrectSlot: null,
+
+      // Solo-specific
+      deck: [],
+      currentSong: null,
+      currentMedia: null,
+      lives: 3,
+      tokens: 2,
+      streak: 0,
+      bestStreak: 0,
+      attempts: 0,
+      hits: 0,
+      hintUsedThisRound: false,
+
+      // Multi P2P (PeerJS)
+      peer: null,
+      isHost: false,
+      myPeerId: null,
+      myName: '',
+      roomCode: '',
+      hostConn: null,        // dla Gościa
+      guestConns: {},        // dla Hosta: { peerId: DataConnection }
+      players: [],           // [{ id, name, color, isHost, cards, locked, lastCorrect, hits, attempts }]
+      hostTimelines: {},     // dla Hosta: { peerId: [cards] }
+      hostGuesses: {},       // dla Hosta: { peerId: slotIndex }
+      multiGoal: 10,
+      roundNum: 0,
+      roundTimerSec: 45,
+      roundTimerHandle: null,
+      multiRoundId: 0,
+      wakeLock: null
+    };
+
+    /* =========================================================================
+       5. POMOCNIKI UI, FULLSCREEN, SCHOWEK I TOASTY
+       ========================================================================= */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      while (wrap.children.length >= 2) {
+        wrap.removeChild(wrap.firstChild);
+      }
+      const div = document.createElement('div');
+      div.className = 'toast ' + type;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        if (div.parentNode) div.parentNode.removeChild(div);
+      }, 3200);
+    }
+
+    function copyTextSafe(text, label = 'Skopiowano!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(label, 'ok');
+    }
+
+    function toggleFullscreen() {
+      SFX.tap();
+      const doc = document;
+      const el = document.documentElement;
+      const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+      if (!isFs) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          req.call(el).catch(() => {
+            showToast('Na iPhonie użyj: Udostępnij → Dodaj do ekranu początkowego.', 'info');
+          });
+        } else {
+          showToast('Na iPhonie użyj: Udostępnij → Dodaj do ekranu początkowego.', 'info');
+        }
+      } else {
+        const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (ex) ex.call(doc).catch(() => {});
+      }
+    }
+
+    function tryAutoFullscreen() {
+      const doc = document;
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) return;
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) req.call(document.documentElement).catch(() => {});
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !state.wakeLock) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (state.wakeLock) {
+          state.wakeLock.release();
+          state.wakeLock = null;
+        }
+      } catch (_) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getDeckForCategory(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+      return SONG_DB.filter(cat.filter);
+    }
+
+    function getDecadeClass(year) {
+      if (year < 1980) return 'dec-old';
+      if (year < 1990) return 'dec-80';
+      if (year < 2000) return 'dec-90';
+      if (year < 2010) return 'dec-00';
+      if (year < 2020) return 'dec-10';
+      return 'dec-20';
+    }
+
+    function getDecadeName(year) {
+      const dec = Math.floor(year / 10) * 10;
+      if (dec < 1960) return 'Lata 50. (1950–1959)';
+      if (dec === 1960) return 'Lata 60. (1960–1969)';
+      if (dec === 1970) return 'Lata 70. (1970–1979)';
+      if (dec === 1980) return 'Lata 80. (1980–1989)';
+      if (dec === 1990) return 'Lata 90. (1990–1999)';
+      if (dec === 2000) return 'Lata 2000. (2000–2009)';
+      if (dec === 2010) return 'Lata 2010. (2010–2019)';
+      return 'Lata 2020. (2020–2026)';
+    }
+
+    function formatSlotRange(timeline, slotIdx) {
+      if (timeline.length === 0) return 'Dowolny rok';
+      if (slotIdx === 0) return `< ${timeline[0].year}`;
+      if (slotIdx === timeline.length) return `> ${timeline[timeline.length - 1].year}`;
+      return `${timeline[slotIdx - 1].year} – ${timeline[slotIdx].year}`;
+    }
+
+    /**
+     * Oficjalna zasada Hitstera (z obsługą remisów tego samego roku):
+     * minYear <= songYear <= maxYear
+     */
+    function isPlacementCorrect(timeline, slotIdx, songYear) {
+      if (slotIdx === null || slotIdx === undefined || slotIdx < 0 || slotIdx > timeline.length) return false;
+      const minY = slotIdx === 0 ? -Infinity : timeline[slotIdx - 1].year;
+      const maxY = slotIdx === timeline.length ? Infinity : timeline[slotIdx].year;
+      return songYear >= minY && songYear <= maxY;
+    }
+
+    function findCorrectSlotIndex(timeline, songYear) {
+      for (let i = 0; i < timeline.length; i++) {
+        if (songYear <= timeline[i].year) return i;
+      }
+      return timeline.length;
+    }
+
+    /* =========================================================================
+       6. RENDEROWANIE KATEGORII I PIONOWEJ OSI CZASU
+       ========================================================================= */
+    function renderCategoryGrids() {
+      document.getElementById('totalSongsCount').textContent = SONG_DB.length;
+
+      const buildGrid = (containerId, selectedKey, badgeId) => {
+        const box = document.getElementById(containerId);
+        box.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const count = SONG_DB.filter(cat.filter).length;
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn' + (state[selectedKey] === cat.id ? ' selected' : '');
+          btn.innerHTML = `<span class="opt-title">${cat.icon} ${cat.name}</span><span class="opt-sub">${count} utworów • ${cat.sub}</span>`;
+          btn.addEventListener('click', () => {
+            SFX.tap();
+            state[selectedKey] = cat.id;
+            renderCategoryGrids();
+          });
+          box.appendChild(btn);
+        });
+        const activeCat = CATEGORIES.find(c => c.id === state[selectedKey]) || CATEGORIES[0];
+        const activeCount = SONG_DB.filter(activeCat.filter).length;
+        document.getElementById(badgeId).textContent = `${activeCount} hitów`;
+      };
+
+      buildGrid('soloPackGrid', 'selectedPackSolo', 'soloDeckBadge');
+      buildGrid('multiPackGrid', 'selectedPackMulti', 'multiDeckBadge');
+    }
+
+    function renderVerticalTimeline() {
+      const container = document.getElementById('vTimeline');
+      container.innerHTML = '';
+      const canSelect = state.phase === 'guessing';
+
+      const makeSlot = (idx) => {
+        const btn = document.createElement('button');
+        const range = formatSlotRange(state.timeline, idx);
+        const isSel = state.selectedSlot === idx;
+        const isHint = state.phase === 'reveal' && state.missCorrectSlot === idx;
+
+        btn.className = 'v-slot';
+        if (isSel) btn.classList.add('selected');
+        if (!canSelect && !isHint) btn.classList.add('disabled');
+        if (isHint) btn.classList.add('correct-hint');
+
+        let label = '+ Wstaw tutaj';
+        if (isSel) label = '✓ Wybrane miejsce';
+        if (isHint) label = '⭐ Tutaj pasował ten hit!';
+
+        btn.innerHTML = `<span>${label}</span><span class="slot-range">${range}</span>`;
+        if (canSelect) {
+          btn.addEventListener('click', () => {
+            SFX.tap();
+            state.selectedSlot = idx;
+            renderVerticalTimeline();
+            updateBottomActionButton();
+          });
+        }
+        return btn;
+      };
+
+      const makeCard = (card) => {
+        const row = document.createElement('div');
+        row.className = 'v-card' + (card.id === state.lastAddedCardId ? ' just-added' : '');
+        const decCls = getDecadeClass(card.year);
+        row.innerHTML = `
+          <div class="v-decade-bar ${decCls}"></div>
+          <div class="v-year ${decCls}" style="background:none;">${card.year}</div>
+          <img class="v-thumb" src="${card.artwork || DEFAULT_COVER_SVG}" onerror="this.src='${DEFAULT_COVER_SVG}'" alt="">
+          <div class="v-text">
+            <div class="v-title">${escapeHtml(card.title)}</div>
+            <div class="v-artist">${escapeHtml(card.artist)}</div>
+          </div>
+        `;
+        return row;
+      };
+
+      for (let i = 0; i <= state.timeline.length; i++) {
+        container.appendChild(makeSlot(i));
+        if (i < state.timeline.length) {
+          container.appendChild(makeCard(state.timeline[i]));
+        }
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateBottomActionButton() {
+      const btn = document.getElementById('btnMainAction');
+      const overrideRow = document.getElementById('multiHostOverrideRow');
+      overrideRow.classList.add('hidden');
+
+      if (state.phase === 'loading') {
+        btn.disabled = true;
+        btn.textContent = '⏳ Pobieranie utworu z iTunes...';
+        return;
+      }
+
+      if (state.phase === 'guessing') {
+        if (state.selectedSlot === null) {
+          btn.disabled = true;
+          btn.textContent = '👆 Wybierz miejsce na osi czasu';
+        } else {
+          btn.disabled = false;
+          const range = formatSlotRange(state.timeline, state.selectedSlot);
+          btn.textContent = `🔒 ZATWIERDŹ: ${range}`;
+        }
+        return;
+      }
+
+      if (state.phase === 'locked') {
+        btn.disabled = true;
+        const lockedCnt = state.players.filter(p => p.locked).length;
+        btn.textContent = `⏳ Czekam na pozostałych (${lockedCnt}/${state.players.length})...`;
+        if (state.mode === 'multi' && state.isHost) {
+          overrideRow.classList.remove('hidden');
+          document.getElementById('multiLockProgress').textContent = `Gotowych: ${lockedCnt} / ${state.players.length}`;
+        }
+        return;
+      }
+
+      if (state.phase === 'reveal') {
+        if (state.mode === 'solo') {
+          const isOver = state.timeline.length >= state.soloGoal || state.lives <= 0;
+          btn.disabled = false;
+          btn.textContent = isOver ? '🏆 ZOBACZ PODSUMOWANIE' : 'NASTĘPNY UTWÓR ▶';
+        } else {
+          if (state.isHost) {
+            btn.disabled = false;
+            btn.textContent = state.pendingWinner ? '🏆 ZOBACZ PODIUM' : 'NASTĘPNA RUNDA ▶';
+          } else {
+            btn.disabled = true;
+            btn.textContent = '⏳ Host przechodzi dalej...';
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. LOGIKA GRY SOLO (ZACHOWANA Z 3 ŻYCIAMI I 2 ŻETONAMI)
+       ========================================================================= */
+    async function startSoloGame() {
+      unlockAudioForIOS();
+      SFX.tap();
+      tryAutoFullscreen();
+
+      state.mode = 'solo';
+      state.deck = shuffle(getDeckForCategory(state.selectedPackSolo));
+      state.lives = 3;
+      state.tokens = 2;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.attempts = 0;
+      state.hits = 0;
+      state.lastAddedCardId = null;
+      state.missCorrectSlot = null;
+
+      // Pierwsza odkryta karta startowa
+      const startSong = state.deck.pop();
+      state.timeline = [{
+        id: startSong.id,
+        artist: startSong.artist,
+        title: startSong.title,
+        year: startSong.year,
+        artwork: DEFAULT_COVER_SVG
+      }];
+
+      // Skonfiguruj widok Solo
+      document.getElementById('hudSoloStats').classList.remove('hidden');
+      document.getElementById('hudMultiStats').classList.add('hidden');
+      document.getElementById('multiPlayersStrip').classList.remove('visible');
+      document.getElementById('soloTokenControls').classList.remove('hidden');
+      document.getElementById('audioPlayerRow').classList.remove('hidden');
+      document.getElementById('guestHostAudioBanner').classList.add('hidden');
+
+      updateSoloHud();
+      showScreen('screenGame');
+
+      // Najpierw załaduj rundę 1, potem w tle dociągnij okładkę karty startowej
+      await loadNextSoloRound();
+      resolveTrackMedia(startSong).then(m => {
+        if (m && m.artwork && state.timeline.length > 0) {
+          const c = state.timeline.find(x => x.id === startSong.id);
+          if (c) { c.artwork = m.artwork; renderVerticalTimeline(); }
+        }
+      }).catch(() => {});
+    }
+
+    function updateSoloHud() {
+      document.getElementById('hudCards').textContent = `${state.timeline.length}/${state.soloGoal}`;
+      document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+      document.getElementById('hudTokens').textContent = state.tokens;
+      document.getElementById('hudStreak').textContent = state.streak;
+
+      const canToken = state.phase === 'guessing' && state.tokens > 0;
+      document.getElementById('btnHintDecade').disabled = !canToken || state.hintUsedThisRound;
+      document.getElementById('btnSwapSong').disabled = !canToken;
+    }
+
+    async function loadNextSoloRound() {
+      stopAudio();
+      state.phase = 'loading';
+      state.selectedSlot = null;
+      state.lastAddedCardId = null;
+      state.missCorrectSlot = null;
+      state.hintUsedThisRound = false;
+      state.currentSong = null;
+      state.currentMedia = null;
+
+      document.getElementById('revealBox').classList.remove('visible');
+      document.getElementById('hintBanner').classList.remove('visible');
+      document.getElementById('audioStatusText').textContent = 'Szukam w iTunes...';
+      document.getElementById('audioSourceBadge').textContent = 'iTunes';
+      document.getElementById('audioSourceBadge').className = 'source-badge itunes';
+      document.getElementById('btnPlayPause').disabled = true;
+
+      renderVerticalTimeline();
+      updateSoloHud();
+      updateBottomActionButton();
+
+      let found = null;
+      let tries = 0;
+
+      while (!found && tries < 6) {
+        if (state.deck.length === 0) {
+          // Przetasuj nieużyte utwory z wybranej kategorii
+          const usedIds = new Set(state.timeline.map(c => c.id));
+          state.deck = shuffle(getDeckForCategory(state.selectedPackSolo).filter(s => !usedIds.has(s.id)));
+          if (state.deck.length === 0) break;
+        }
+        const cand = state.deck.pop();
+        tries++;
+        const media = await resolveTrackMedia(cand);
+        if (media && media.previewUrl) {
+          found = { song: cand, media };
+        }
+      }
+
+      if (!found) {
+        document.getElementById('audioStatusText').textContent = 'Problem z siecią — kliknij Ponów';
+        document.getElementById('btnRetryAudio').classList.remove('hidden');
+        showToast('Nie udało się pobrać próbki. Sprawdź internet i kliknij Ponów.', 'err');
+        return;
+      }
+
+      state.currentSong = found.song;
+      state.currentMedia = found.media;
+      state.phase = 'guessing';
+
+      loadAndPlayPreview(found.media.previewUrl, found.media.provider, true);
+      renderVerticalTimeline();
+      updateSoloHud();
+      updateBottomActionButton();
+    }
+
+    function confirmSoloPlacement() {
+      if (state.phase !== 'guessing' || state.selectedSlot === null || !state.currentSong) return;
+
+      const song = state.currentSong;
+      const media = state.currentMedia;
+      const correct = isPlacementCorrect(state.timeline, state.selectedSlot, song.year);
+
+      state.attempts++;
+      state.phase = 'reveal';
+
+      if (correct) {
+        SFX.ok();
+        state.hits++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        // Bonusowy żeton co 3 trafienia z rzędu
+        let bonusMsg = '';
+        if (state.streak > 0 && state.streak % 3 === 0 && state.tokens < 3) {
+          state.tokens++;
+          bonusMsg = ' (+1 żeton za serię x3!)';
+        }
+
+        const newCard = {
+          id: song.id,
+          artist: song.artist,
+          title: song.title,
+          year: song.year,
+          artwork: media.artwork || DEFAULT_COVER_SVG
+        };
+        state.timeline.splice(state.selectedSlot, 0, newCard);
+        state.lastAddedCardId = newCard.id;
+        state.missCorrectSlot = null;
+
+        showRevealCard(song, media, true, `✅ TRAFIONE! Karta wskakuje na oś czasu.${bonusMsg}`);
+      } else {
+        SFX.miss();
+        state.lives--;
+        state.streak = 0;
+        state.missCorrectSlot = findCorrectSlotIndex(state.timeline, song.year);
+        showRevealCard(song, media, false, `❌ PUDŁO! Prawdziwy rok premiery: ${song.year}. Tracisz 1 życie.`);
+      }
+
+      updateSoloHud();
+      renderVerticalTimeline();
+      updateBottomActionButton();
+
+      // Przewiń oś czasu do wstawionej karty lub podpowiedzi
+      setTimeout(() => {
+        const target = document.querySelector('.v-card.just-added, .v-slot.correct-hint');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+
+    function showRevealCard(song, media, isOk, verdictText) {
+      document.getElementById('revealCover').src = (media && media.artwork) || DEFAULT_COVER_SVG;
+      document.getElementById('revealTitle').textContent = song.title;
+      document.getElementById('revealArtist').textContent = song.artist;
+      document.getElementById('revealYear').textContent = song.year;
+
+      const metaNote = document.getElementById('revealMetaNote');
+      if (media && media.apiYear && media.apiYear !== song.year) {
+        metaNote.textContent = `iTunes rok albumu: ${media.apiYear} → poprawiono na premierę ${song.year}`;
+        metaNote.classList.remove('hidden');
+      } else {
+        metaNote.classList.add('hidden');
+      }
+
+      const v = document.getElementById('revealVerdict');
+      v.className = 'reveal-verdict ' + (isOk ? 'ok' : 'miss');
+      v.textContent = verdictText;
+      document.getElementById('revealBox').classList.add('visible');
+    }
+
+    function finishSoloGame() {
+      stopAudio();
+      state.phase = 'ended';
+      const won = state.timeline.length >= state.soloGoal;
+      if (won) SFX.win();
+
+      document.getElementById('endEmoji').textContent = won ? '🏆' : '💔';
+      document.getElementById('endTitle').textContent = won ? 'WYGRANA!' : 'KONIEC GRY';
+      document.getElementById('endSub').textContent = won
+        ? `Ułożyłeś kompletną oś ${state.soloGoal} hitów!`
+        : `Udało się zebrać ${state.timeline.length} z ${state.soloGoal} kart.`;
+
+      const acc = state.attempts > 0 ? Math.round((state.hits / state.attempts) * 100) : 0;
+      document.getElementById('statCards').textContent = `${state.timeline.length}/${state.soloGoal}`;
+      document.getElementById('statAcc').textContent = `${acc}%`;
+      document.getElementById('statBestStreak').textContent = state.bestStreak;
+
+      document.getElementById('endSoloStats').classList.remove('hidden');
+      document.getElementById('endMultiPodium').classList.add('hidden');
+      document.getElementById('btnPlayAgain').textContent = '🔄 ZAGRAJ PONOWNIE';
+      document.getElementById('btnPlayAgain').classList.remove('hidden');
+
+      renderEndTimeline();
+      showScreen('screenEnd');
+    }
+
+    function renderEndTimeline() {
+      const box = document.getElementById('endTimelineList');
+      box.innerHTML = '';
+      state.timeline.forEach(card => {
+        const decCls = getDecadeClass(card.year);
+        const row = document.createElement('div');
+        row.className = 'v-card';
+        row.innerHTML = `
+          <div class="v-decade-bar ${decCls}"></div>
+          <div class="v-year ${decCls}" style="background:none;">${card.year}</div>
+          <img class="v-thumb" src="${card.artwork || DEFAULT_COVER_SVG}" onerror="this.src='${DEFAULT_COVER_SVG}'" alt="">
+          <div class="v-text">
+            <div class="v-title">${escapeHtml(card.title)}</div>
+            <div class="v-artist">${escapeHtml(card.artist)}</div>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    /* =========================================================================
+       8. GRA SIECIOWA P2P (PEERJS • 2–6 GRACZY • WSZYSCY NA RAZ • 10 KART)
+       ========================================================================= */
+    const PEER_CONFIG = {
+      debug: 0,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+      }
+    };
+
+    function peerIdFromCode(code) {
+      return `hitster-race-v2-${code}`;
+    }
+
+    function cleanupMultiplayer() {
+      clearInterval(state.roundTimerHandle);
+      state.roundTimerHandle = null;
+      releaseWakeLock();
+      Object.values(state.guestConns).forEach(c => { try { c.close(); } catch (_) {} });
+      state.guestConns = {};
+      if (state.hostConn) { try { state.hostConn.close(); } catch (_) {} state.hostConn = null; }
+      if (state.peer) { try { state.peer.destroy(); } catch (_) {} state.peer = null; }
+      state.players = [];
+      state.hostTimelines = {};
+      state.hostGuesses = {};
+      state.isHost = false;
+      state.roomCode = '';
+    }
+
+    function getNicknameOrDefault() {
+      const val = document.getElementById('inputNickname').value.trim();
+      if (val) return val.slice(0, 14);
+      return 'Gracz ' + Math.floor(10 + Math.random() * 89);
+    }
+
+    function createMultiplayerRoom() {
+      unlockAudioForIOS();
+      SFX.tap();
+      if (typeof Peer === 'undefined') {
+        showToast('Brak biblioteki sieciowej PeerJS. Sprawdź internet.', 'err');
+        return;
+      }
+
+      cleanupMultiplayer();
+      state.mode = 'multi';
+      state.isHost = true;
+      state.myName = getNicknameOrDefault();
+      state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+      state.multiGoal = 10;
+
+      const btn = document.getElementById('btnCreateRoom');
+      btn.disabled = true;
+      btn.textContent = '⏳ Zakładanie pokoju...';
+
+      const peer = new Peer(peerIdFromCode(state.roomCode), PEER_CONFIG);
+      state.peer = peer;
+
+      peer.on('open', (id) => {
+        state.myPeerId = id;
+        btn.disabled = false;
+        btn.textContent = '🚀 UTWÓRZ POKÓJ (HOST)';
+        requestWakeLock();
+
+        state.players = [{
+          id: id,
+          name: state.myName,
+          color: PLAYER_COLORS[0],
+          isHost: true,
+          cards: 1,
+          locked: false,
+          lastCorrect: null,
+          hits: 0,
+          attempts: 0
+        }];
+
+        renderLobbyUI();
+        showScreen('screenLobby');
+        showToast(`Pokój ${state.roomCode} otwarty! Podaj kod znajomym.`, 'ok');
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => handleHostMessage(conn, msg));
+        conn.on('close', () => handleGuestDisconnect(conn.peer));
+        conn.on('error', () => handleGuestDisconnect(conn.peer));
+      });
+
+      peer.on('error', (err) => {
+        btn.disabled = false;
+        btn.textContent = '🚀 UTWÓRZ POKÓJ (HOST)';
+        if (err && err.type === 'unavailable-id') {
+          showToast('Kod był zajęty — próbuję inny...', 'warn');
+          createMultiplayerRoom();
+        } else {
+          showToast('Błąd połączenia P2P: ' + (err.type || 'sieć'), 'err');
+        }
+      });
+    }
+
+    function joinMultiplayerRoom() {
+      unlockAudioForIOS();
+      SFX.tap();
+      if (typeof Peer === 'undefined') {
+        showToast('Brak biblioteki PeerJS. Sprawdź internet.', 'err');
+        return;
+      }
+
+      const code = document.getElementById('inputRoomCode').value.replace(/\D/g, '').slice(0, 4);
+      if (code.length !== 4) {
+        showToast('Wpisz pełny 4-cyfrowy kod pokoju!', 'warn');
+        return;
+      }
+
+      cleanupMultiplayer();
+      state.mode = 'multi';
+      state.isHost = false;
+      state.myName = getNicknameOrDefault();
+      state.roomCode = code;
+
+      const btn = document.getElementById('btnJoinRoom');
+      btn.disabled = true;
+      btn.textContent = '⏳ Łączenie z Hostem...';
+
+      const peer = new Peer(PEER_CONFIG);
+      state.peer = peer;
+
+      const timeout = setTimeout(() => {
+        if (!state.hostConn || !state.hostConn.open) {
+          btn.disabled = false;
+          btn.textContent = '🔗 DOŁĄCZ DO POKOJU';
+          showToast('Nie znaleziono pokoju ' + code + '. Sprawdź kod.', 'err');
+          cleanupMultiplayer();
+        }
+      }, 9000);
+
+      peer.on('open', (id) => {
+        state.myPeerId = id;
+        const conn = peer.connect(peerIdFromCode(code), { reliable: true });
+        state.hostConn = conn;
+
+        conn.on('open', () => {
+          clearTimeout(timeout);
+          btn.disabled = false;
+          btn.textContent = '🔗 DOŁĄCZ DO POKOJU';
+          conn.send({ type: 'join', name: state.myName });
+        });
+
+        conn.on('data', (msg) => handleGuestMessage(msg));
+
+        conn.on('close', () => {
+          clearTimeout(timeout);
+          stopAudio();
+          showToast('Połączenie z Hostem zostało zakończone.', 'warn');
+          cleanupMultiplayer();
+          showScreen('screenMode');
+        });
+
+        conn.on('error', () => {
+          clearTimeout(timeout);
+          btn.disabled = false;
+          btn.textContent = '🔗 DOŁĄCZ DO POKOJU';
+          showToast('Błąd połączenia z Hostem.', 'err');
+        });
+      });
+
+      peer.on('error', () => {
+        clearTimeout(timeout);
+        btn.disabled = false;
+        btn.textContent = '🔗 DOŁĄCZ DO POKOJU';
+        showToast('Nie udało się połączyć z pokojem ' + code, 'err');
+      });
+    }
+
+    function broadcastToGuests(payload) {
+      Object.values(state.guestConns).forEach(conn => {
+        if (conn && conn.open) {
+          try { conn.send(payload); } catch (_) {}
+        }
+      });
+    }
+
+    function handleHostMessage(conn, msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'join') {
+        if (state.phase !== 'idle' && state.phase !== 'ended' && document.getElementById('screenGame').classList.contains('active')) {
+          conn.send({ type: 'error', text: 'Gra w tym pokoju już trwa!' });
+          setTimeout(() => conn.close(), 300);
+          return;
+        }
+        if (state.players.length >= 6) {
+          conn.send({ type: 'error', text: 'Pokój jest pełny (maks. 6 graczy)!' });
+          setTimeout(() => conn.close(), 300);
+          return;
+        }
+
+        state.guestConns[conn.peer] = conn;
+        const color = PLAYER_COLORS[state.players.length % PLAYER_COLORS.length];
+        const safeName = String(msg.name || 'Gracz').trim().slice(0, 14) || 'Gracz';
+        state.players.push({
+          id: conn.peer,
+          name: safeName,
+          color,
+          isHost: false,
+          cards: 1,
+          locked: false,
+          lastCorrect: null,
+          hits: 0,
+          attempts: 0
+        });
+
+        SFX.tap();
+        showToast(`${safeName} dołączył(a) do pokoju!`, 'ok');
+        syncLobbyState();
+      }
+
+      if (msg.type === 'guess') {
+        if (state.phase !== 'guessing' && state.phase !== 'locked') return;
+        if (msg.roundId !== state.multiRoundId) return;
+        recordPlayerGuess(conn.peer, msg.slot);
+      }
+    }
+
+    function handleGuestDisconnect(peerId) {
+      const idx = state.players.findIndex(p => p.id === peerId);
+      if (idx === -1) return;
+      const name = state.players[idx].name;
+      state.players.splice(idx, 1);
+      delete state.guestConns[peerId];
+      delete state.hostTimelines[peerId];
+      delete state.hostGuesses[peerId];
+
+      showToast(`${name} opuścił(a) pokój.`, 'warn');
+
+      if (document.getElementById('screenLobby').classList.contains('active')) {
+        syncLobbyState();
+      } else if (document.getElementById('screenGame').classList.contains('active')) {
+        broadcastToGuests({ type: 'players_update', players: state.players });
+        renderMultiPlayersStrip();
+        checkAllPlayersLocked();
+      }
+    }
+
+    function syncLobbyState() {
+      const cat = CATEGORIES.find(c => c.id === state.selectedPackMulti) || CATEGORIES[0];
+      const payload = {
+        type: 'lobby_state',
+        roomCode: state.roomCode,
+        players: state.players,
+        packName: `${cat.icon} ${cat.name}`,
+        audioMode: state.multiAudioMode,
+        goal: state.multiGoal
+      };
+      broadcastToGuests(payload);
+      renderLobbyUI(payload);
+    }
+
+    function renderLobbyUI(info) {
+      const cat = CATEGORIES.find(c => c.id === state.selectedPackMulti) || CATEGORIES[0];
+      const packName = info ? info.packName : `${cat.icon} ${cat.name}`;
+      const audioMode = info ? info.audioMode : state.multiAudioMode;
+
+      document.getElementById('lobbyRoomCode').textContent = state.roomCode;
+      document.getElementById('lobbyCountPill').textContent = `${state.players.length} / 6`;
+      document.getElementById('lobbyPackInfo').textContent = packName;
+      document.getElementById('lobbyAudioInfo').innerHTML =
+        `🏁 Cel: <b>10 kart</b> • Wszyscy na raz • Bez żyć i żetonów.<br>🔊 Dźwięk: <b>${audioMode === 'host' ? 'Tylko głośnik Hosta' : 'Każdy na swoim telefonie'}</b>`;
+
+      const list = document.getElementById('lobbyPlayersList');
+      list.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'lobby-player-row';
+        row.innerHTML = `
+          <div class="player-dot" style="background:${p.color};">${idx + 1}</div>
+          <div class="lobby-player-name">${escapeHtml(p.name)}${p.id === state.myPeerId ? ' (Ty)' : ''}</div>
+          ${p.isHost ? '<span class="host-tag">👑 HOST</span>' : '<span style="font-size:0.72rem;color:var(--green);font-weight:700;">● Gotowy</span>'}
+        `;
+        list.appendChild(row);
+      });
+
+      const startBtn = document.getElementById('btnHostStartMulti');
+      const waitDiv = document.getElementById('guestWaitBanner');
+      if (state.isHost) {
+        startBtn.classList.remove('hidden');
+        waitDiv.classList.add('hidden');
+        startBtn.textContent = state.players.length === 1
+          ? '▶ START (1 gracz — tryb testowy)'
+          : `▶ ROZPOCZNIJ WYŚCIG (${state.players.length} graczy)`;
+      } else {
+        startBtn.classList.add('hidden');
+        waitDiv.classList.remove('hidden');
+      }
+    }
+
+    function handleGuestMessage(msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'error') {
+        showToast(msg.text, 'err');
+        cleanupMultiplayer();
+        showScreen('screenMultiHub');
+        return;
+      }
+
+      if (msg.type === 'lobby_state') {
+        state.players = msg.players;
+        state.multiAudioMode = msg.audioMode;
+        state.multiGoal = msg.goal || 10;
+        renderLobbyUI(msg);
+        showScreen('screenLobby');
+        return;
+      }
+
+      if (msg.type === 'game_start') {
+        state.players = msg.players;
+        state.multiGoal = msg.goal || 10;
+        state.multiAudioMode = msg.audioMode;
+        state.timeline = [msg.startCard];
+        state.roundNum = 0;
+        state.pendingWinner = false;
+        setupMultiGameScreen();
+        showScreen('screenGame');
+        return;
+      }
+
+      if (msg.type === 'start_card_cover') {
+        const c = state.timeline.find(x => x.id === msg.id);
+        if (c) { c.artwork = msg.artwork; renderVerticalTimeline(); }
+        return;
+      }
+
+      if (msg.type === 'round_loading') {
+        stopAudio();
+        state.phase = 'loading';
+        state.roundNum = msg.roundNum;
+        state.selectedSlot = null;
+        state.lastAddedCardId = null;
+        state.missCorrectSlot = null;
+        document.getElementById('revealBox').classList.remove('visible');
+        document.getElementById('hudRoundBadge').textContent = msg.isTiebreak ? `🔥 Dogrywka #${msg.roundNum}` : `Runda ${msg.roundNum}`;
+        document.getElementById('audioStatusText').textContent = 'Host pobiera utwór z iTunes...';
+        renderVerticalTimeline();
+        updateBottomActionButton();
+        return;
+      }
+
+      if (msg.type === 'round_start') {
+        state.multiRoundId = msg.roundId;
+        state.roundNum = msg.roundNum;
+        state.players = msg.players;
+        state.phase = 'guessing';
+        state.selectedSlot = null;
+        state.lastAddedCardId = null;
+        state.missCorrectSlot = null;
+
+        document.getElementById('revealBox').classList.remove('visible');
+        document.getElementById('hudRoundBadge').textContent = msg.isTiebreak ? `🔥 Dogrywka #${msg.roundNum}` : `Runda ${msg.roundNum}`;
+        startLocalCountdownDisplay(msg.duration || 45);
+        renderMultiPlayersStrip();
+        renderVerticalTimeline();
+        updateBottomActionButton();
+
+        if (state.multiAudioMode === 'all') {
+          loadAndPlayPreview(msg.previewUrl, msg.provider, true);
+        }
+        return;
+      }
+
+      if (msg.type === 'players_update') {
+        state.players = msg.players;
+        renderMultiPlayersStrip();
+        updateBottomActionButton();
+        return;
+      }
+
+      if (msg.type === 'round_reveal') {
+        clearInterval(state.roundTimerHandle);
+        state.players = msg.players;
+        state.phase = 'reveal';
+        state.pendingWinner = !!msg.gameOver;
+
+        const myRes = msg.results[state.myPeerId];
+        if (myRes) {
+          state.timeline = myRes.timeline;
+          if (myRes.correct) {
+            SFX.ok();
+            state.lastAddedCardId = msg.song.id;
+            state.missCorrectSlot = null;
+          } else {
+            SFX.miss();
+            state.lastAddedCardId = null;
+            state.missCorrectSlot = myRes.correctSlot;
+          }
+          const winnersList = msg.scoredNames.length > 0 ? `Trafiło: ${msg.scoredNames.join(', ')}` : 'Nikt nie trafił w tej rundzie!';
+          const prefix = myRes.correct
+            ? `✅ TRAFIŁEŚ! Masz ${state.timeline.length}/${state.multiGoal} kart.`
+            : `❌ PUDŁO! Nadal ${state.timeline.length}/${state.multiGoal} kart.`;
+          showRevealCard(msg.song, msg.media, myRes.correct, `${prefix} • ${winnersList}`);
+        }
+
+        updateMultiHudCards();
+        renderMultiPlayersStrip();
+        renderVerticalTimeline();
+        updateBottomActionButton();
+
+        setTimeout(() => {
+          const target = document.querySelector('.v-card.just-added, .v-slot.correct-hint');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        return;
+      }
+
+      if (msg.type === 'game_over') {
+        stopAudio();
+        showMultiEndScreen(msg.standings, msg.winnerNames);
+      }
+    }
+
+    function setupMultiGameScreen() {
+      document.getElementById('hudSoloStats').classList.add('hidden');
+      document.getElementById('hudMultiStats').classList.remove('hidden');
+      document.getElementById('multiPlayersStrip').classList.add('visible');
+      document.getElementById('soloTokenControls').classList.add('hidden');
+      document.getElementById('hintBanner').classList.remove('visible');
+
+      const guestNoAudio = !state.isHost && state.multiAudioMode === 'host';
+      document.getElementById('audioPlayerRow').classList.toggle('hidden', guestNoAudio);
+      document.getElementById('guestHostAudioBanner').classList.toggle('hidden', !guestNoAudio);
+
+      updateMultiHudCards();
+      renderMultiPlayersStrip();
+      renderVerticalTimeline();
+    }
+
+    function updateMultiHudCards() {
+      document.getElementById('hudMyMultiCards').textContent = `🎵 ${state.timeline.length}/${state.multiGoal}`;
+    }
+
+    function renderMultiPlayersStrip() {
+      const strip = document.getElementById('multiPlayersStrip');
+      strip.innerHTML = '';
+      const maxCards = Math.max(...state.players.map(p => p.cards), 1);
+
+      state.players.forEach(p => {
+        const chip = document.createElement('div');
+        chip.className = 'mp-chip';
+        if (p.id === state.myPeerId) chip.classList.add('me');
+        if (p.locked && (state.phase === 'guessing' || state.phase === 'locked')) chip.classList.add('locked');
+
+        const crown = (p.cards >= maxCards && p.cards > 1) ? '👑' : '';
+        const statusIcon = (state.phase === 'guessing' || state.phase === 'locked')
+          ? (p.locked ? '✅' : '⏳')
+          : (p.lastCorrect === true ? '🟢' : p.lastCorrect === false ? '🔴' : '');
+
+        chip.innerHTML = `
+          <span class="mp-dot" style="background:${p.color};"></span>
+          <span>${crown}${escapeHtml(p.name)}</span>
+          <span class="mp-score">${p.cards}/${state.multiGoal}</span>
+          <span>${statusIcon}</span>
+        `;
+        strip.appendChild(chip);
+      });
+    }
+
+    function startLocalCountdownDisplay(seconds) {
+      clearInterval(state.roundTimerHandle);
+      state.roundTimerSec = seconds;
+      const el = document.getElementById('hudMultiTimer');
+      el.textContent = `⏱ ${state.roundTimerSec}s`;
+
+      state.roundTimerHandle = setInterval(() => {
+        state.roundTimerSec--;
+        if (state.roundTimerSec <= 0) {
+          el.textContent = '⏱ 0s';
+          clearInterval(state.roundTimerHandle);
+          if (state.isHost && (state.phase === 'guessing' || state.phase === 'locked')) {
+            evaluateMultiRoundHost();
+          }
+        } else {
+          el.textContent = `⏱ ${state.roundTimerSec}s`;
+        }
+      }, 1000);
+    }
+
+    // HOST: Start całego meczu sieciowego
+    async function hostStartMultiGame() {
+      if (!state.isHost) return;
+      unlockAudioForIOS();
+      SFX.tap();
+      tryAutoFullscreen();
+
+      state.deck = shuffle(getDeckForCategory(state.selectedPackMulti));
+      state.roundNum = 0;
+      state.multiRoundId = 0;
+      state.pendingWinner = false;
+
+      // Wspólna karta startowa dla wszystkich!
+      const startSong = state.deck.pop();
+      const startCard = {
+        id: startSong.id,
+        artist: startSong.artist,
+        title: startSong.title,
+        year: startSong.year,
+        artwork: DEFAULT_COVER_SVG
+      };
+
+      state.hostTimelines = {};
+      state.players.forEach(p => {
+        p.cards = 1;
+        p.locked = false;
+        p.lastCorrect = null;
+        p.hits = 0;
+        p.attempts = 0;
+        state.hostTimelines[p.id] = [Object.assign({}, startCard)];
+      });
+
+      state.timeline = state.hostTimelines[state.myPeerId];
+
+      broadcastToGuests({
+        type: 'game_start',
+        players: state.players,
+        startCard,
+        goal: state.multiGoal,
+        audioMode: state.multiAudioMode
+      });
+
+      setupMultiGameScreen();
+      showScreen('screenGame');
+
+      // Uruchom rundę 1
+      await hostStartNextMultiRound();
+
+      // W tle dociągnij okładkę karty startowej
+      resolveTrackMedia(startSong).then(m => {
+        if (m && m.artwork) {
+          Object.values(state.hostTimelines).forEach(tl => {
+            const c = tl.find(x => x.id === startSong.id);
+            if (c) c.artwork = m.artwork;
+          });
+          broadcastToGuests({ type: 'start_card_cover', id: startSong.id, artwork: m.artwork });
+          renderVerticalTimeline();
+        }
+      }).catch(() => {});
+    }
+
+    async function hostStartNextMultiRound() {
+      if (!state.isHost) return;
+      stopAudio();
+      clearInterval(state.roundTimerHandle);
+
+      state.roundNum++;
+      state.multiRoundId++;
+      state.phase = 'loading';
+      state.selectedSlot = null;
+      state.lastAddedCardId = null;
+      state.missCorrectSlot = null;
+      state.hostGuesses = {};
+
+      // Sprawdź czy jesteśmy w dogrywce (gdy >= 2 graczy przekroczyło 10 kart równo)
+      const topScore = Math.max(...state.players.map(p => p.cards));
+      const isTiebreak = topScore >= state.multiGoal;
+
+      state.players.forEach(p => {
+        p.locked = false;
+        p.lastCorrect = null;
+      });
+
+      document.getElementById('revealBox').classList.remove('visible');
+      document.getElementById('hudRoundBadge').textContent = isTiebreak ? `🔥 Dogrywka #${state.roundNum}` : `Runda ${state.roundNum}`;
+      document.getElementById('audioStatusText').textContent = 'Pobieranie hitu z iTunes...';
+      document.getElementById('btnPlayPause').disabled = true;
+
+      broadcastToGuests({ type: 'round_loading', roundNum: state.roundNum, isTiebreak });
+      renderMultiPlayersStrip();
+      renderVerticalTimeline();
+      updateBottomActionButton();
+
+      // Wylosuj utwór i pobierz z iTunes (lub zapasowo Deezer) RAZ u Hosta
+      let found = null;
+      let tries = 0;
+      while (!found && tries < 6) {
+        if (state.deck.length === 0) {
+          state.deck = shuffle(getDeckForCategory(state.selectedPackMulti));
+        }
+        const cand = state.deck.pop();
+        tries++;
+        const media = await resolveTrackMedia(cand);
+        if (media && media.previewUrl) {
+          found = { song: cand, media };
+        }
+      }
+
+      if (!found) {
+        showToast('Błąd pobierania próbki — kliknij Ponów.', 'err');
+        document.getElementById('btnRetryAudio').classList.remove('hidden');
+        return;
+      }
+
+      state.currentSong = found.song;
+      state.currentMedia = found.media;
+      state.phase = 'guessing';
+
+      // Roześlij sam URL próbki (BEZ tytułu, artysty i roku!) do gości
+      broadcastToGuests({
+        type: 'round_start',
+        roundId: state.multiRoundId,
+        roundNum: state.roundNum,
+        isTiebreak,
+        previewUrl: found.media.previewUrl,
+        provider: found.media.provider,
+        duration: 45,
+        players: state.players
+      });
+
+      loadAndPlayPreview(found.media.previewUrl, found.media.provider, true);
+      startLocalCountdownDisplay(45);
+      renderMultiPlayersStrip();
+      renderVerticalTimeline();
+      updateBottomActionButton();
+    }
+
+    function submitMultiGuess() {
+      if (state.phase !== 'guessing' || state.selectedSlot === null) return;
+      SFX.lock();
+      state.phase = 'locked';
+      renderVerticalTimeline();
+      updateBottomActionButton();
+
+      if (state.isHost) {
+        recordPlayerGuess(state.myPeerId, state.selectedSlot);
+      } else if (state.hostConn && state.hostConn.open) {
+        state.hostConn.send({
+          type: 'guess',
+          roundId: state.multiRoundId,
+          slot: state.selectedSlot
+        });
+      }
+    }
+
+    function recordPlayerGuess(peerId, slotIdx) {
+      if (!state.isHost) return;
+      if (state.hostGuesses[peerId] !== undefined) return;
+
+      state.hostGuesses[peerId] = slotIdx;
+      const pl = state.players.find(p => p.id === peerId);
+      if (pl) pl.locked = true;
+
+      broadcastToGuests({ type: 'players_update', players: state.players });
+      renderMultiPlayersStrip();
+      updateBottomActionButton();
+      checkAllPlayersLocked();
+    }
+
+    function checkAllPlayersLocked() {
+      if (!state.isHost) return;
+      if (state.phase !== 'guessing' && state.phase !== 'locked') return;
+      const allLocked = state.players.length > 0 && state.players.every(p => p.locked);
+      if (allLocked) {
+        setTimeout(() => evaluateMultiRoundHost(), 350);
+      }
+    }
+
+    function evaluateMultiRoundHost() {
+      if (!state.isHost || state.phase === 'reveal' || state.phase === 'ended') return;
+      clearInterval(state.roundTimerHandle);
+
+      const song = state.currentSong;
+      const media = state.currentMedia;
+      const results = {};
+      const scoredNames = [];
+
+      state.players.forEach(p => {
+        const tl = state.hostTimelines[p.id] || [];
+        const slot = state.hostGuesses[p.id];
+        const hasAnswered = slot !== undefined && slot !== null;
+        const ok = hasAnswered && isPlacementCorrect(tl, slot, song.year);
+
+        p.attempts++;
+        p.lastCorrect = ok;
+
+        let correctSlot = null;
+        if (ok) {
+          p.hits++;
+          scoredNames.push(p.name);
+          tl.splice(slot, 0, {
+            id: song.id,
+            artist: song.artist,
+            title: song.title,
+            year: song.year,
+            artwork: media.artwork || DEFAULT_COVER_SVG
+          });
+          p.cards = tl.length;
+        } else {
+          correctSlot = findCorrectSlotIndex(tl, song.year);
+        }
+
+        results[p.id] = {
+          correct: ok,
+          timeline: tl,
+          correctSlot
+        };
+      });
+
+      // Sprawdź zwycięzcę (10 kart, a jeśli remis >= 10, gra automatycznie przechodzi w Dogrywkę aż jeden gracz odskoczy!)
+      const maxCards = Math.max(...state.players.map(p => p.cards));
+      const leaders = state.players.filter(p => p.cards === maxCards);
+      const hasSingleWinner = maxCards >= state.multiGoal && leaders.length === 1;
+      const tieReached = maxCards >= state.multiGoal && leaders.length > 1;
+
+      state.pendingWinner = hasSingleWinner;
+      state.phase = 'reveal';
+      state.timeline = state.hostTimelines[state.myPeerId];
+
+      const revealPayload = {
+        type: 'round_reveal',
+        song,
+        media: { artwork: media.artwork, apiYear: media.apiYear, provider: media.provider },
+        players: state.players,
+        results,
+        scoredNames,
+        gameOver: hasSingleWinner
+      };
+      broadcastToGuests(revealPayload);
+
+      // Pokaż wynik lokalnie u Hosta
+      const myRes = results[state.myPeerId];
+      if (myRes.correct) {
+        SFX.ok();
+        state.lastAddedCardId = song.id;
+        state.missCorrectSlot = null;
+      } else {
+        SFX.miss();
+        state.lastAddedCardId = null;
+        state.missCorrectSlot = myRes.correctSlot;
+      }
+
+      const winnersTxt = scoredNames.length > 0 ? `Trafiło: ${scoredNames.join(', ')}` : 'Nikt nie trafił w tej rundzie!';
+      let prefix = myRes.correct
+        ? `✅ TRAFIŁEŚ! Masz ${state.timeline.length}/${state.multiGoal} kart.`
+        : `❌ PUDŁO! Nadal ${state.timeline.length}/${state.multiGoal} kart.`;
+      if (tieReached) prefix += ' 🔥 REMIS NA 10 KARTACH — DOGRYWKA!';
+
+      showRevealCard(song, media, myRes.correct, `${prefix} • ${winnersTxt}`);
+      updateMultiHudCards();
+      renderMultiPlayersStrip();
+      renderVerticalTimeline();
+      updateBottomActionButton();
+
+      setTimeout(() => {
+        const target = document.querySelector('.v-card.just-added, .v-slot.correct-hint');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+
+    function hostFinishMultiGame() {
+      stopAudio();
+      const standings = state.players.slice().sort((a, b) => {
+        if (b.cards !== a.cards) return b.cards - a.cards;
+        return b.hits - a.hits;
+      });
+      const topCards = standings[0].cards;
+      const winnerNames = standings.filter(p => p.cards === topCards).map(p => p.name);
+
+      broadcastToGuests({ type: 'game_over', standings, winnerNames });
+      showMultiEndScreen(standings, winnerNames);
+    }
+
+    function showMultiEndScreen(standings, winnerNames) {
+      state.phase = 'ended';
+      SFX.win();
+
+      document.getElementById('endEmoji').textContent = '🏆';
+      document.getElementById('endTitle').textContent = winnerNames.length === 1
+        ? `Wygrywa ${winnerNames[0]}!`
+        : `Remis: ${winnerNames.join(' & ')}!`;
+      document.getElementById('endSub').textContent = `Wyścig do ${state.multiGoal} kart zakończony po ${state.roundNum} rundach.`;
+
+      document.getElementById('endSoloStats').classList.add('hidden');
+      const pod = document.getElementById('endMultiPodium');
+      pod.classList.remove('hidden');
+      pod.innerHTML = '';
+
+      standings.forEach((p, idx) => {
+        const acc = p.attempts > 0 ? Math.round((p.hits / p.attempts) * 100) : 0;
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+        const row = document.createElement('div');
+        row.className = 'podium-row' + (idx === 0 ? ' winner' : '');
+        row.innerHTML = `
+          <div class="podium-rank">${medal}</div>
+          <div class="player-dot" style="background:${p.color}; width:28px; height:28px;">${escapeHtml(p.name[0].toUpperCase())}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.9rem; font-weight:800;">${escapeHtml(p.name)}${p.id === state.myPeerId ? ' (Ty)' : ''}</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">Skuteczność: ${acc}% (${p.hits}/${p.attempts})</div>
+          </div>
+          <div style="font-size:1.05rem; font-weight:900; color:var(--gold);">${p.cards} kart</div>
+        `;
+        pod.appendChild(row);
+      });
+
+      const playAgainBtn = document.getElementById('btnPlayAgain');
+      if (state.isHost) {
+        playAgainBtn.classList.remove('hidden');
+        playAgainBtn.textContent = '🔄 NOWY MECZ (TEN SAM POKÓJ)';
+      } else {
+        playAgainBtn.classList.add('hidden');
+      }
+
+      renderEndTimeline();
+      showScreen('screenEnd');
+    }
+
+    /* =========================================================================
+       9. MODAL WYJŚCIA I OBSŁUGA ZDARZEŃ PRZYCISKÓW
+       ========================================================================= */
+    function openExitModal(inGame = true) {
+      SFX.tap();
+      document.getElementById('modalTitle').textContent = inGame ? 'Wyjść z obecnej partii?' : 'Zakończyć grę?';
+      document.getElementById('modalDesc').textContent = inGame
+        ? (state.mode === 'multi' && state.isHost
+            ? 'Jesteś Hostem — zamknięcie pokoju zakończy mecz również u pozostałych graczy.'
+            : 'Bieżąca oś czasu i postęp w tej rundzie zostaną utracone.')
+        : 'Zatrzymamy dźwięk i zamkniemy pełny ekran.';
+      document.getElementById('modalBtnMenu').classList.toggle('hidden', !inGame);
+      document.getElementById('confirmModal').classList.add('visible');
+    }
+
+    function exitCompletely() {
+      stopAudio();
+      cleanupMultiplayer();
+      state.phase = 'idle';
+      const doc = document;
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (ex) ex.call(doc).catch(() => {});
+      }
+      document.getElementById('confirmModal').classList.remove('visible');
+      showScreen('screenExited');
+    }
+
+    function returnToMainMenu() {
+      stopAudio();
+      cleanupMultiplayer();
+      state.phase = 'idle';
+      document.getElementById('confirmModal').classList.remove('visible');
+      showScreen('screenMode');
+    }
+
+    function bindEvents() {
+      // Ekran wyboru trybu
+      document.getElementById('btnChooseSolo').addEventListener('click', () => {
+        unlockAudioForIOS(); SFX.tap();
+        showScreen('screenSoloSetup');
+      });
+      document.getElementById('btnChooseMulti').addEventListener('click', () => {
+        unlockAudioForIOS(); SFX.tap();
+        showScreen('screenMultiHub');
+      });
+      document.getElementById('btnHomeFullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnHomeExit').addEventListener('click', () => openExitModal(false));
+
+      // Konfiguracja Solo
+      document.getElementById('btnSoloBack').addEventListener('click', () => { SFX.tap(); showScreen('screenMode'); });
+      document.getElementById('btnSoloFs').addEventListener('click', toggleFullscreen);
+      document.querySelectorAll('#soloGoalGrid .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SFX.tap();
+          state.soloGoal = parseInt(btn.dataset.goal, 10);
+          document.querySelectorAll('#soloGoalGrid .opt-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+      document.getElementById('btnStartSolo').addEventListener('click', startSoloGame);
+
+      // Multi Hub
+      document.getElementById('btnMultiBack').addEventListener('click', () => { SFX.tap(); showScreen('screenMode'); });
+      document.getElementById('btnMultiFs').addEventListener('click', toggleFullscreen);
+
+      const switchMultiTab = (tab) => {
+        SFX.tap();
+        const isHostTab = tab === 'host';
+        document.getElementById('tabHost').classList.toggle('active', isHostTab);
+        document.getElementById('tabJoin').classList.toggle('active', !isHostTab);
+        document.getElementById('panelHost').classList.toggle('hidden', !isHostTab);
+        document.getElementById('panelJoin').classList.toggle('hidden', isHostTab);
+        document.getElementById('btnCreateRoom').classList.toggle('hidden', !isHostTab);
+        document.getElementById('btnJoinRoom').classList.toggle('hidden', isHostTab);
+      };
+      document.getElementById('tabHost').addEventListener('click', () => switchMultiTab('host'));
+      document.getElementById('tabJoin').addEventListener('click', () => switchMultiTab('join'));
+
+      document.querySelectorAll('#audioModeGrid .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SFX.tap();
+          state.multiAudioMode = btn.dataset.amode;
+          document.querySelectorAll('#audioModeGrid .opt-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+
+      document.getElementById('btnCreateRoom').addEventListener('click', createMultiplayerRoom);
+      document.getElementById('btnJoinRoom').addEventListener('click', joinMultiplayerRoom);
+
+      // Lobby
+      document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+        SFX.tap();
+        cleanupMultiplayer();
+        showScreen('screenMultiHub');
+      });
+      document.getElementById('btnCopyCode').addEventListener('click', () => {
+        SFX.tap();
+        copyTextSafe(state.roomCode, `Skopiowano kod: ${state.roomCode}`);
+      });
+      document.getElementById('btnCopyLink').addEventListener('click', () => {
+        SFX.tap();
+        const base = window.location.href.split('?')[0].split('#')[0];
+        copyTextSafe(`${base}?room=${state.roomCode}`, 'Skopiowano link z kodem pokoju!');
+      });
+      document.getElementById('btnHostStartMulti').addEventListener('click', hostStartMultiGame);
+
+      // Kontrolki gry
+      document.getElementById('btnToggleSfx').addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById('btnToggleSfx').textContent = sfxEnabled ? '🔊' : '🔇';
+        showToast(sfxEnabled ? 'Efekty dźwiękowe włączone' : 'Efekty dźwiękowe wyciszone');
+      });
+      document.getElementById('btnGameFs').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnGameExit').addEventListener('click', () => openExitModal(true));
+
+      document.getElementById('btnPlayPause').addEventListener('click', togglePlayPause);
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        unlockAudioForIOS();
+        SFX.tap();
+        if (!currentPreviewUrl) return;
+        try {
+          if (songAudio.readyState > 0) songAudio.currentTime = 0;
+          songAudio.play().then(() => { isAudioPlaying = true; updateAudioUI(); }).catch(() => {});
+        } catch (_) {}
+      });
+
+      document.getElementById('progressTrack').addEventListener('click', (e) => {
+        if (!currentPreviewUrl || songAudio.readyState === 0) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const dur = songAudio.duration && isFinite(songAudio.duration) ? songAudio.duration : 30;
+        songAudio.currentTime = pct * dur;
+      });
+
+      document.getElementById('btnRetryAudio').addEventListener('click', () => {
+        unlockAudioForIOS();
+        if (state.mode === 'solo') loadNextSoloRound();
+        else if (state.isHost) hostStartNextMultiRound();
+      });
+
+      // Żetony Solo
+      document.getElementById('btnHintDecade').addEventListener('click', () => {
+        if (state.mode !== 'solo' || state.phase !== 'guessing' || state.tokens <= 0 || state.hintUsedThisRound || !state.currentSong) return;
+        SFX.lock();
+        state.tokens--;
+        state.hintUsedThisRound = true;
+        const banner = document.getElementById('hintBanner');
+        banner.textContent = `💡 Podpowiedź: ${getDecadeName(state.currentSong.year)}`;
+        banner.classList.add('visible');
+        updateSoloHud();
+      });
+
+      document.getElementById('btnSwapSong').addEventListener('click', () => {
+        if (state.mode !== 'solo' || state.phase !== 'guessing' || state.tokens <= 0) return;
+        SFX.tap();
+        state.tokens--;
+        showToast('Wymieniono utwór (-1 żeton)', 'info');
+        loadNextSoloRound();
+      });
+
+      // Główny przycisk akcji pod kciukiem
+      document.getElementById('btnMainAction').addEventListener('click', () => {
+        unlockAudioForIOS();
+        if (state.mode === 'solo') {
+          if (state.phase === 'guessing') {
+            confirmSoloPlacement();
+          } else if (state.phase === 'reveal') {
+            const isOver = state.timeline.length >= state.soloGoal || state.lives <= 0;
+            if (isOver) finishSoloGame();
+            else loadNextSoloRound();
+          }
+        } else {
+          if (state.phase === 'guessing') {
+            submitMultiGuess();
+          } else if (state.phase === 'reveal' && state.isHost) {
+            if (state.pendingWinner) hostFinishMultiGame();
+            else hostStartNextMultiRound();
+          }
+        }
+      });
+
+      document.getElementById('btnHostForceReveal').addEventListener('click', () => {
+        if (state.mode === 'multi' && state.isHost) {
+          SFX.tap();
+          evaluateMultiRoundHost();
+        }
+      });
+
+      // Ekran końca gry
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        unlockAudioForIOS();
+        if (state.mode === 'solo') startSoloGame();
+        else if (state.isHost) hostStartMultiGame();
+      });
+      document.getElementById('btnEndMenu').addEventListener('click', returnToMainMenu);
+      document.getElementById('btnEndExit').addEventListener('click', () => openExitModal(false));
+      document.getElementById('btnReturnFromExit').addEventListener('click', () => {
+        SFX.tap();
+        showScreen('screenMode');
+      });
+
+      // Modal potwierdzenia
+      document.getElementById('modalBtnConfirm').addEventListener('click', exitCompletely);
+      document.getElementById('modalBtnMenu').addEventListener('click', returnToMainMenu);
+      document.getElementById('modalBtnCancel').addEventListener('click', () => {
+        SFX.tap();
+        document.getElementById('confirmModal').classList.remove('visible');
+      });
+
+      // Sprawdź parametr ?room=XXXX w linku zaproszenia
+      const params = new URLSearchParams(window.location.search);
+      const invitedRoom = params.get('room');
+      if (invitedRoom && /^\d{4}$/.test(invitedRoom)) {
+        document.getElementById('inputRoomCode').value = invitedRoom;
+        switchMultiTab('join');
+        showScreen('screenMultiHub');
+        showToast(`Wpisano kod pokoju ${invitedRoom} — podaj nick i kliknij Dołącz!`, 'ok');
+      }
+    }
+
+    // Start aplikacji
+    window.addEventListener('load', () => {
+      renderCategoryGrids();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
