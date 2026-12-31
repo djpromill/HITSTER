@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
-    <title>HITSTER — Solo & Sieciowy (P2P)</title>
+    <title>HITSTER — Solo & Sieciowy (P2P + Bingo 5x5)</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,9 +88,7 @@
             overflow: hidden;
         }
 
-        .screen.active {
-            display: flex;
-        }
+        .screen.active { display: flex; }
 
         /* EKRAN 0: SPLASH SCREEN */
         #screenSplash {
@@ -304,7 +302,14 @@
             box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
         }
 
+        .pack-card.disabled-pack {
+            opacity: 0.35;
+            pointer-events: none;
+            filter: grayscale(0.8);
+        }
+
         .goal-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .host-option-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .chip-btn { align-items: center; text-align: center; }
 
         .sticky-bottom {
@@ -369,14 +374,16 @@
             padding: 4px 10px 6px 10px;
             background: rgba(6, 5, 14, 0.6);
             flex-shrink: 0;
+            scrollbar-width: none;
         }
+        .mp-players-strip::-webkit-scrollbar { display: none; }
 
         .mp-score {
             padding: 5px 10px; border-radius: 999px;
             background: rgba(14, 12, 30, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.16);
             font-size: 0.74rem; font-weight: 700;
-            white-space: nowrap;
+            white-space: nowrap; flex-shrink: 0;
         }
 
         .mp-score.ready {
@@ -527,6 +534,88 @@
         .card-title { font-size: 0.96rem; font-weight: 800; color: #fff; line-height: 1.2; }
         .card-artist { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
 
+        /* HITSTER BINGO 5x5 BETA */
+        .bingo-wrap {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 10px 14px 10px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bingo-wrap.active { display: flex; }
+
+        .bingo-hint {
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .bingo-cell {
+            background: rgba(16, 14, 34, 0.92);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 3px;
+            font-size: clamp(9.5px, 2.7vw, 12px);
+            font-weight: 800;
+            line-height: 1.12;
+            color: #f8fafc;
+            cursor: pointer;
+            transition: transform 0.14s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .bingo-cell:active { transform: scale(0.94); }
+
+        .bingo-cell.selected {
+            border-color: var(--pink);
+            background: linear-gradient(135deg, rgba(255, 46, 147, 0.35), rgba(147, 51, 234, 0.28));
+            box-shadow: 0 0 14px rgba(255, 46, 147, 0.5);
+        }
+
+        .bingo-cell.hit {
+            border-color: var(--green);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.38), rgba(22, 163, 74, 0.24));
+            color: #dcfce7;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+        }
+
+        .bingo-cell.hit .b-year {
+            font-size: 9px;
+            color: #86efac;
+            margin-top: 2px;
+            font-weight: 800;
+        }
+
+        .bingo-cell.miss {
+            border-color: var(--red);
+            background: rgba(255, 77, 109, 0.32);
+            animation: shakeCell 0.35s;
+        }
+
+        @keyframes shakeCell {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
         /* MODALE I TOASTY */
         .modal-backdrop {
             position: fixed; inset: 0; z-index: 200;
@@ -589,7 +678,7 @@
         <!-- EKRAN 1: MENU GŁÓWNE -->
         <section id="screenHome" class="screen">
             <div class="home-wrap">
-                <p class="home-subtitle">Posłuchaj ukrytego fragmentu i ułóż chronologiczną oś czasu jednym kciukiem.</p>
+                <p class="home-subtitle">Posłuchaj ukrytego fragmentu i ułóż chronologiczną oś czasu lub zagraj w Bingo 5×5!</p>
 
                 <button id="btnGoSolo" class="mode-card">
                     <div class="mode-icon">🎧</div>
@@ -605,9 +694,9 @@
                     <div class="mode-info">
                         <div class="mode-title-row">
                             <span class="mode-title">Gra Sieciowa</span>
-                            <span class="badge-mp">2–6 graczy</span>
+                            <span class="badge-mp">Oś / Bingo 5×5</span>
                         </div>
-                        <div class="mode-desc">Wszyscy na raz! Ta sama karta startowa, bez żyć i żetonów — kto pierwszy ułoży cel, wygrywa!</div>
+                        <div class="mode-desc">Wszyscy na raz! Tryb Oś czasu lub Hitster Bingo 5×5 (dekady / przed i po).</div>
                     </div>
                     <span>›</span>
                 </button>
@@ -674,19 +763,44 @@
                     <div id="mpPlayersList"></div>
 
                     <div id="mpHostSettings" style="display:none;margin-top:12px;">
-                        <div class="section-head">
+                        <!-- TRYB GRY MULTI -->
+                        <div class="section-head"><span>Tryb gry Multiplayer</span></div>
+                        <div id="mpModeRow" class="host-option-row">
+                            <button class="chip-btn selected" data-mpmode="timeline"><strong>⏱️ Oś czasu</strong><small>Klasyczny</small></button>
+                            <button class="chip-btn" data-mpmode="bingo"><strong>🎯 Bingo 5×5</strong><small>Beta • Dekady</small></button>
+                        </div>
+
+                        <!-- WARUNEK WYGRANEJ BINGO -->
+                        <div id="mpBingoGoalWrap" style="display:none;margin-top:10px;">
+                            <div class="section-head"><span>Warunek wygranej Bingo</span></div>
+                            <div id="mpBingoGoalRow" class="host-option-row">
+                                <button class="chip-btn selected" data-bgoal="line"><strong>📏 1 Linia</strong><small>5 w rzędzie / skos</small></button>
+                                <button class="chip-btn" data-bgoal="full"><strong>🟩 Pełna tablica</strong><small>Wszystkie 25 pól</small></button>
+                            </div>
+                        </div>
+
+                        <!-- GDZIE GRA MUZYKA -->
+                        <div class="section-head" style="margin-top:10px;"><span>Gdzie gra muzyka?</span></div>
+                        <div id="mpAudioModeRow" class="host-option-row">
+                            <button class="chip-btn selected" data-amode="all"><strong>🎧 U wszystkich</strong><small>Każdy telefon</small></button>
+                            <button class="chip-btn" data-amode="host"><strong>🔊 Tylko u Hosta</strong><small>1 głośnik</small></button>
+                        </div>
+
+                        <!-- KATEGORIA UTWORÓW -->
+                        <div class="section-head" style="margin-top:12px;">
                             <span>Kategoria utworów (Host)</span>
                             <span id="mpTotalCount" style="color: var(--cyan);"></span>
                         </div>
                         <div id="mpPackGrid" class="pack-grid"></div>
 
-                        <div class="section-head" style="margin-top:12px;">
-                            <span>Cel gry (liczba kart na osi)</span>
-                        </div>
-                        <div id="mpGoalRow" class="goal-row">
-                            <button class="chip-btn" data-goal="6"><strong>6 kart</strong><small>Szybka</small></button>
-                            <button class="chip-btn selected" data-goal="10"><strong>10 kart</strong><small>Klasyczna</small></button>
-                            <button class="chip-btn" data-goal="14"><strong>14 kart</strong><small>Maraton</small></button>
+                        <!-- CEL KART (TYLKO DLA OSI CZASU) -->
+                        <div id="mpTimelineGoalWrap" style="margin-top:12px;">
+                            <div class="section-head"><span>Cel gry (liczba kart na osi)</span></div>
+                            <div id="mpGoalRow" class="goal-row">
+                                <button class="chip-btn" data-goal="6"><strong>6 kart</strong><small>Szybka</small></button>
+                                <button class="chip-btn selected" data-goal="10"><strong>10 kart</strong><small>Klasyczna</small></button>
+                                <button class="chip-btn" data-goal="14"><strong>14 kart</strong><small>Maraton</small></button>
+                            </div>
                         </div>
                     </div>
 
@@ -696,7 +810,7 @@
             </div>
         </section>
 
-        <!-- EKRAN 4: ROZGRYWKA (SOLO & P2P) -->
+        <!-- EKRAN 4: ROZGRYWKA (SOLO & P2P OŚ CZASU / BINGO 5x5) -->
         <section id="screenGame" class="screen">
             <div class="hud-bar">
                 <div class="hud-pills">
@@ -736,7 +850,14 @@
                 <div id="mpRoundSummary" class="mp-round-summary"></div>
             </div>
 
+            <!-- OŚ CZASU -->
             <div id="timelineScroll" class="timeline-scroll"></div>
+
+            <!-- HITSTER BINGO 5x5 BETA -->
+            <div id="bingoWrap" class="bingo-wrap">
+                <div id="bingoHint" class="bingo-hint">Dotknij pole pasujące do roku utworu i zatwierdź!</div>
+                <div id="bingoBoard" class="bingo-board"></div>
+            </div>
 
             <div class="sticky-bottom">
                 <button id="btnActionMain" class="btn-primary btn-confirm" disabled>Wybierz miejsce na osi czasu</button>
@@ -772,7 +893,7 @@
 
     <script>
         /* =====================================================================
-           1. PEŁNA BAZA 530+ UTWORÓW (1955–2026, W TYM ~150 FILMY I SERIALE)
+           1. PEŁNA BAZA 700+ UTWORÓW (1955–2026)
            ===================================================================== */
         const RAW_SONGS = [
             // --- A. ŚWIATOWE KLASYKI 1957–1979 ---
@@ -1596,13 +1717,57 @@
         const PACKS = [
             { id: 'mix', label: '🌍 Mix Hitów', desc: 'Cała baza' },
             { id: 'world', label: '🎵 Światowe', desc: '1957–2026' },
-            { id: 'pl', label: '🇵🇱 Polskie', desc: '1967–2026' },
+            { id: 'pl', label: '🇵🇱 Polskie', desc: '1966–2026' },
             { id: 'retro', label: '📼 Lata 80. i 90.', desc: 'Retro' },
             { id: 'rock', label: '🎸 Rock', desc: 'Klasyki + PL' },
             { id: 'party', label: '🪩 Imprezowe', desc: 'Dance / Hity' },
             { id: 'movies', label: '🎬 Filmy i Seriale', desc: 'Soundtracki' },
             { id: 'modern', label: '⚡ Hity 2000+', desc: '2000–2026' }
         ];
+
+        // Kryteria BINGO 5x5: podział na dekady/półdekady oraz okresy PRZED/PO (max 20% = max 5 pól na planszy!)
+        const BINGO_DECADES_AND_HALVES = [
+            // Klasyczne dekady
+            { id: 'pre70',  label: 'PRZED\n1970',  color: '#f59e0b', test: y => y < 1970 },
+            { id: 'd70',    label: 'LATA\n70.',    color: '#fbbf24', test: y => y >= 1970 && y <= 1979 },
+            { id: 'd80',    label: 'LATA\n80.',    color: '#ff2e93', test: y => y >= 1980 && y <= 1989 },
+            { id: 'd90',    label: 'LATA\n90.',    color: '#00f0ff', test: y => y >= 1990 && y <= 1999 },
+            { id: 'd00',    label: '2000\n–2009',  color: '#84cc16', test: y => y >= 2000 && y <= 2009 },
+            { id: 'd10',    label: '2010\n–2019',  color: '#a855f7', test: y => y >= 2010 && y <= 2019 },
+            { id: 'd20',    label: '2020\nI PO',   color: '#fb7185', test: y => y >= 2020 },
+            // Półdekady (5-letnie przedziały)
+            { id: 'h70_74', label: '1970\n–1974',  color: '#fbbf24', test: y => y >= 1970 && y <= 1974 },
+            { id: 'h75_79', label: '1975\n–1979',  color: '#fb923c', test: y => y >= 1975 && y <= 1979 },
+            { id: 'h80_84', label: '1980\n–1984',  color: '#f472b6', test: y => y >= 1980 && y <= 1984 },
+            { id: 'h85_89', label: '1985\n–1989',  color: '#ff2e93', test: y => y >= 1985 && y <= 1989 },
+            { id: 'h90_94', label: '1990\n–1994',  color: '#38bdf8', test: y => y >= 1990 && y <= 1994 },
+            { id: 'h95_99', label: '1995\n–1999',  color: '#00f0ff', test: y => y >= 1995 && y <= 1999 },
+            { id: 'h00_04', label: '2000\n–2004',  color: '#a3e635', test: y => y >= 2000 && y <= 2004 },
+            { id: 'h05_09', label: '2005\n–2009',  color: '#84cc16', test: y => y >= 2005 && y <= 2009 },
+            { id: 'h10_14', label: '2010\n–2014',  color: '#c084fc', test: y => y >= 2010 && y <= 2014 },
+            { id: 'h15_19', label: '2015\n–2019',  color: '#a855f7', test: y => y >= 2015 && y <= 2019 },
+            { id: 'h20_26', label: '2020\n–2026',  color: '#fb7185', test: y => y >= 2020 && y <= 2026 },
+            // Dodatkowe 5-letnie mostki między dekadami
+            { id: 'b75_85', label: '1975\n–1985',  color: '#fb923c', test: y => y >= 1975 && y <= 1985 },
+            { id: 'b85_95', label: '1985\n–1995',  color: '#38bdf8', test: y => y >= 1985 && y <= 1995 },
+            { id: 'b96_00', label: '1996\n–2000',  color: '#2dd4bf', test: y => y >= 1996 && y <= 2000 },
+            { id: 'b06_10', label: '2006\n–2010',  color: '#4ade80', test: y => y >= 2006 && y <= 2010 }
+        ];
+
+        const BINGO_OPEN_PERIODS = [
+            { id: 'pre80',  label: 'PRZED\n1980',  color: '#f59e0b', test: y => y < 1980 },
+            { id: 'pre85',  label: 'PRZED\n1985',  color: '#fb923c', test: y => y < 1985 },
+            { id: 'pre90',  label: 'PRZED\n1990',  color: '#ff2e93', test: y => y < 1990 },
+            { id: 'pre00',  label: 'PRZED\n2000',  color: '#00f0ff', test: y => y < 2000 },
+            { id: 'post80', label: 'PO\n1980',     color: '#ec4899', test: y => y >= 1980 },
+            { id: 'post85', label: 'PO\n1985',     color: '#e879f9', test: y => y >= 1985 },
+            { id: 'post90', label: 'PO\n1990',     color: '#22d3ee', test: y => y >= 1990 },
+            { id: 'post00', label: 'PO\n2000',     color: '#84cc16', test: y => y >= 2000 },
+            { id: 'post10', label: 'PO\n2010',     color: '#a855f7', test: y => y >= 2010 },
+            { id: 'post15', label: 'PO\n2015',     color: '#f472b6', test: y => y >= 2015 }
+        ];
+
+        const BINGO_CRITERIA = [...BINGO_DECADES_AND_HALVES, ...BINGO_OPEN_PERIODS];
 
         function getPackSongs(id) {
             switch (id) {
@@ -1631,33 +1796,38 @@
         }
 
         /* =====================================================================
-           2. STAN APLIKACJI (SOLO + PEŁNY MULTIPLAYER P2P „WSZYSCY NA RAZ”)
+           2. STAN APLIKACJI (SOLO + MULTIPLAYER OŚ CZASU / BINGO 5x5)
            ===================================================================== */
         const state = {
-            mode: 'solo', // 'solo' | 'mp'
+            mode: 'solo',         // 'solo' | 'mp'
+            mpGameMode: 'timeline', // 'timeline' | 'bingo'
+            bingoGoal: 'line',    // 'line' | 'full'
+            mpAudioMode: 'all',   // 'all' | 'host'
             selectedPack: 'mix',
             goal: 10,
             deck: [],
             timeline: [],
+            bingoCells: [],
+            bingoSelectedIdx: null,
+            bingoHits: 0,
             currentSong: null,
             currentMedia: null,
             selectedSlot: null,
             lives: 3,
             tokens: 2,
-            phase: 'splash', // 'splash' | 'home' | 'loading' | 'guessing' | 'locked' | 'reveal' | 'end'
+            phase: 'splash',
             musicEnabled: true,
             iosUnlocked: false,
             loadToken: 0,
-            // P2P Multiplayer
             peer: null,
             myPeerId: '',
             myNick: 'Gracz',
             isHost: false,
             roomCode: '',
-            conns: new Map(),     // peerId -> DataConnection (Host)
-            hostConn: null,       // DataConnection (Guest)
-            mpPlayers: [],        // [{ id, nick, score, ready, lastHit, isHost }]
-            mpGuesses: new Map(), // peerId -> slotIndex (Host)
+            conns: new Map(),
+            hostConn: null,
+            mpPlayers: [],
+            mpGuesses: new Map(),
             mpRound: 1,
             mpFinished: false
         };
@@ -1782,42 +1952,110 @@
         }
 
         /* =====================================================================
-           3. WSPÓLNE UI (KATEGORIE, HUD, PASEK GRACZY, OŚ CZASU)
+           3. BINGO 5x5 — GENERATOR, RENDEROWANIE, SPRAWDZANIE LINII/PEŁNEJ
+           ===================================================================== */
+        function generateBingoBoard() {
+            // Maksymalnie 20% planszy (5 pól z 25) to łatwe okresy PRZED/PO, reszta (20 pól) to dekady i półdekady!
+            const openPeriods = shuffle(BINGO_OPEN_PERIODS).slice(0, 5);
+            const decadesAndHalves = shuffle(BINGO_DECADES_AND_HALVES).slice(0, 20);
+            const combined = shuffle([...openPeriods, ...decadesAndHalves]);
+
+            state.bingoCells = combined.map(c => ({
+                id: c.id,
+                label: c.label,
+                color: c.color,
+                hit: false,
+                hitYear: null
+            }));
+            state.bingoSelectedIdx = null;
+            state.bingoHits = 0;
+        }
+
+        function renderBingoBoard() {
+            const board = $('bingoBoard');
+            board.innerHTML = '';
+            const canPick = state.phase === 'guessing';
+            state.bingoCells.forEach((cell, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bingo-cell';
+                if (cell.hit) div.classList.add('hit');
+                if (state.bingoSelectedIdx === idx && !cell.hit) div.classList.add('selected');
+                div.style.borderTop = `3px solid ${cell.color}`;
+                div.innerHTML = `<span>${cell.label.replace('\n', '<br>')}</span>${cell.hit && cell.hitYear ? `<span class="b-year">${cell.hitYear}</span>` : ''}`;
+                if (canPick && !cell.hit) {
+                    div.onclick = () => {
+                        state.bingoSelectedIdx = idx;
+                        $('btnActionMain').disabled = false;
+                        $('btnActionMain').textContent = `✓ ZATWIERDŹ: ${cell.label.replace('\n', ' ')}`;
+                        renderBingoBoard();
+                    };
+                }
+                board.appendChild(div);
+            });
+        }
+
+        function checkBingoWin(goal) {
+            if (goal === 'full') return state.bingoCells.every(c => c.hit);
+            const lines = [];
+            for (let i = 0; i < 5; i++) {
+                lines.push([i * 5, i * 5 + 1, i * 5 + 2, i * 5 + 3, i * 5 + 4]);
+                lines.push([i, i + 5, i + 10, i + 15, i + 20]);
+            }
+            lines.push([0, 6, 12, 18, 24]);
+            lines.push([4, 8, 12, 16, 20]);
+            return lines.some(line => line.every(idx => state.bingoCells[idx] && state.bingoCells[idx].hit));
+        }
+
+        /* =====================================================================
+           4. WSPÓLNE UI (KATEGORIE, HUD, PASEK GRACZY, OŚ CZASU)
            ===================================================================== */
         function initPacksUI() {
             $('soloTotalCount').textContent = `${SONG_DB.length} hitów`;
             const mpTotal = $('mpTotalCount');
             if (mpTotal) mpTotal.textContent = `${SONG_DB.length} hitów`;
 
-            const renderGrid = (gridId) => {
+            const renderGrid = (gridId, isMpGrid) => {
                 const grid = $(gridId);
                 if (!grid) return;
                 grid.innerHTML = '';
+                const isBingoMp = isMpGrid && state.mpGameMode === 'bingo';
+
                 PACKS.forEach(p => {
+                    const blockedInBingo = isBingoMp && (p.id === 'retro' || p.id === 'modern');
                     const count = getPackSongs(p.id).length;
                     const btn = document.createElement('button');
-                    btn.className = 'pack-card' + (state.selectedPack === p.id ? ' selected' : '');
-                    btn.innerHTML = `<strong>${p.label}</strong><small>${count} utworów • ${p.desc}</small>`;
+                    btn.className = 'pack-card'
+                        + (state.selectedPack === p.id ? ' selected' : '')
+                        + (blockedInBingo ? ' disabled-pack' : '');
+                    btn.disabled = blockedInBingo;
+                    btn.innerHTML = `<strong>${p.label}</strong><small>${blockedInBingo ? 'Niedostępne w Bingo' : `${count} utworów • ${p.desc}`}</small>`;
                     btn.onclick = () => {
+                        if (blockedInBingo) return;
                         state.selectedPack = p.id;
                         initPacksUI();
                     };
                     grid.appendChild(btn);
                 });
             };
-            renderGrid('soloPackGrid');
-            renderGrid('mpPackGrid');
+            renderGrid('soloPackGrid', false);
+            renderGrid('mpPackGrid', true);
         }
 
         function updateHud() {
             const isMp = state.mode === 'mp';
-            $('hudCards').textContent = `${state.timeline.length}/${state.goal}`;
-            // W multiplayerze BEZ żyć i BEZ żetonów!
+            const isBingo = isMp && state.mpGameMode === 'bingo';
+
+            $('hudCards').textContent = isBingo
+                ? `${state.bingoHits}/25`
+                : `${state.timeline.length}/${state.goal}`;
             $('hudLives').style.display = isMp ? 'none' : 'inline-flex';
             $('hudTokens').style.display = isMp ? 'none' : 'inline-flex';
             $('tokenRow').style.display = isMp ? 'none' : 'grid';
             $('hudRound').style.display = isMp ? 'inline-flex' : 'none';
             $('mpStrip').style.display = isMp ? 'flex' : 'none';
+
+            $('timelineScroll').style.display = isBingo ? 'none' : 'flex';
+            $('bingoWrap').classList.toggle('active', isBingo);
 
             if (!isMp) {
                 $('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
@@ -1833,6 +2071,7 @@
         function renderMpStrip() {
             const strip = $('mpStrip');
             strip.innerHTML = '';
+            const isBingo = state.mpGameMode === 'bingo';
             state.mpPlayers.forEach(p => {
                 const chip = document.createElement('div');
                 let statusIcon = '⏳';
@@ -1846,7 +2085,8 @@
                 }
                 chip.className = `mp-score ${cls}`;
                 const me = p.id === state.myPeerId ? ' (Ty)' : '';
-                chip.textContent = `${statusIcon} ${p.nick}${me}: ${p.score}/${state.goal}`;
+                const scoreTxt = isBingo ? `${p.score}/25` : `${p.score}/${state.goal}`;
+                chip.textContent = `${statusIcon} ${p.nick}${me}: ${scoreTxt}`;
                 strip.appendChild(chip);
             });
         }
@@ -1897,7 +2137,7 @@
         }
 
         /* =====================================================================
-           4. LOGIKA TRYBU SOLO
+           5. LOGIKA TRYBU SOLO (BEZ ZMIAN)
            ===================================================================== */
         function startSoloGame() {
             state.mode = 'solo';
@@ -1993,7 +2233,7 @@
         }
 
         /* =====================================================================
-           5. PEŁNA LOGIKA MULTIPLAYER P2P („WSZYSCY NA RAZ”)
+           6. LOGIKA MULTIPLAYER P2P (OŚ CZASU + BINGO 5x5 + AUDIO HOST/WSZYSCY)
            ===================================================================== */
         function mpBroadcast(msg) {
             state.conns.forEach(conn => {
@@ -2018,20 +2258,28 @@
             if (!state.isHost) return;
             state.mode = 'mp';
             state.deck = shuffle(getPackSongs(state.selectedPack));
-            const first = state.deck.pop();
-            const firstMedia = await fetchTrackMedia(first);
-            const startCard = {
-                ...first,
-                artworkUrl: firstMedia?.artworkUrl || getPlaceholderArt(first.year)
-            };
+
+            let startCard = null;
+            if (state.mpGameMode === 'timeline') {
+                const first = state.deck.pop();
+                const firstMedia = await fetchTrackMedia(first);
+                startCard = {
+                    ...first,
+                    artworkUrl: firstMedia?.artworkUrl || getPlaceholderArt(first.year)
+                };
+            }
 
             state.mpRound = 1;
             state.mpFinished = false;
-            state.mpPlayers.forEach(p => { p.score = 1; p.ready = false; p.lastHit = null; });
+            const initialScore = state.mpGameMode === 'bingo' ? 0 : 1;
+            state.mpPlayers.forEach(p => { p.score = initialScore; p.ready = false; p.lastHit = null; });
             state.mpGuesses.clear();
 
             const payload = {
                 type: 'MP_START',
+                gameMode: state.mpGameMode,
+                bingoGoal: state.bingoGoal,
+                audioMode: state.mpAudioMode,
                 goal: state.goal,
                 startCard,
                 players: state.mpPlayers
@@ -2043,15 +2291,26 @@
 
         function applyMpGameStart(data) {
             state.mode = 'mp';
+            state.mpGameMode = data.gameMode || 'timeline';
+            state.bingoGoal = data.bingoGoal || 'line';
+            state.mpAudioMode = data.audioMode || 'all';
             state.goal = data.goal;
-            state.timeline = [data.startCard];
             state.mpPlayers = data.players;
             state.mpRound = 1;
             state.mpFinished = false;
+
+            if (state.mpGameMode === 'bingo') {
+                state.timeline = [];
+                generateBingoBoard();
+            } else {
+                state.timeline = data.startCard ? [data.startCard] : [];
+            }
+
             $('mpRoundSummary').classList.remove('show');
             showScreen('screenGame');
             updateHud();
-            renderTimeline();
+            if (state.mpGameMode === 'bingo') renderBingoBoard();
+            else renderTimeline();
         }
 
         async function hostNextMpRound() {
@@ -2085,53 +2344,77 @@
             state.currentMedia = msg.media;
             state.mpPlayers = msg.players;
             state.selectedSlot = null;
+            state.bingoSelectedIdx = null;
             state.phase = 'guessing';
 
             audio.pause();
-            audio.src = msg.media.previewUrl;
-            $('audioProgress').disabled = false;
             $('vinylDisc').style.display = 'flex';
             $('vinylDisc').classList.remove('spinning');
             $('deckCover').style.display = 'none';
             $('revealBanner').className = 'reveal-banner';
             $('mpRoundSummary').classList.remove('show');
-            $('deckStatus').textContent = `Runda ${msg.round} — kliknij winyl i zgadnij!`;
-            $('btnActionMain').disabled = true;
-            $('btnActionMain').textContent = 'Wybierz miejsce na osi czasu';
 
-            audio.play().then(() => {
-                $('vinylDisc').classList.add('spinning');
-                $('deckStatus').textContent = `Odtwarzanie (${msg.media.source})...`;
-            }).catch(() => {});
+            const shouldPlayHere = state.mpAudioMode === 'all' || state.isHost;
+            if (shouldPlayHere) {
+                audio.src = msg.media.previewUrl;
+                $('audioProgress').disabled = false;
+                $('deckStatus').textContent = `Runda ${msg.round} — kliknij winyl i zgadnij!`;
+                audio.play().then(() => {
+                    $('vinylDisc').classList.add('spinning');
+                    $('deckStatus').textContent = `Odtwarzanie (${msg.media.source})...`;
+                }).catch(() => {});
+            } else {
+                $('audioProgress').disabled = true;
+                $('deckStatus').textContent = `🔊 Muzyka gra tylko u Hosta (Runda ${msg.round})`;
+            }
+
+            $('btnActionMain').disabled = true;
+            $('btnActionMain').textContent = state.mpGameMode === 'bingo'
+                ? 'Wybierz pole na tablicy 5×5'
+                : 'Wybierz miejsce na osi czasu';
 
             updateHud();
-            renderTimeline();
+            if (state.mpGameMode === 'bingo') renderBingoBoard();
+            else renderTimeline();
         }
 
         function submitMpGuess() {
-            if (state.phase !== 'guessing' || state.selectedSlot === null || !state.currentSong) return;
+            if (state.phase !== 'guessing' || !state.currentSong) return;
             const s = state.currentSong;
-            const idx = state.selectedSlot;
-            const minY = idx === 0 ? -Infinity : state.timeline[idx - 1].year;
-            const maxY = idx === state.timeline.length ? Infinity : state.timeline[idx].year;
-            const ok = s.year >= minY && s.year <= maxY;
+            let ok = false;
+            let wonBingo = false;
 
-            // Zablokuj wybór do końca rundy
+            if (state.mpGameMode === 'bingo') {
+                if (state.bingoSelectedIdx === null) return;
+                const cell = state.bingoCells[state.bingoSelectedIdx];
+                const crit = BINGO_CRITERIA.find(c => c.id === cell.id);
+                ok = crit ? crit.test(s.year) : false;
+                // Tymczasowo oznacz jako trafione lokalnie dopiero po MP_REVEAL
+                state.pendingBingoIdx = state.bingoSelectedIdx;
+            } else {
+                if (state.selectedSlot === null) return;
+                const idx = state.selectedSlot;
+                const minY = idx === 0 ? -Infinity : state.timeline[idx - 1].year;
+                const maxY = idx === state.timeline.length ? Infinity : state.timeline[idx].year;
+                ok = s.year >= minY && s.year <= maxY;
+            }
+
             state.phase = 'locked';
             $('btnActionMain').disabled = true;
             $('btnActionMain').textContent = '⏳ Czekam na pozostałych graczy...';
-            renderTimeline();
+            if (state.mpGameMode === 'bingo') renderBingoBoard();
+            else renderTimeline();
 
             if (state.isHost) {
-                hostRegisterGuess(state.myPeerId, idx, ok);
+                hostRegisterGuess(state.myPeerId, ok, wonBingo);
             } else if (state.hostConn && state.hostConn.open) {
-                state.hostConn.send({ type: 'MP_GUESS', slot: idx, ok });
+                state.hostConn.send({ type: 'MP_GUESS', ok, wonBingo });
             }
         }
 
-        function hostRegisterGuess(peerId, slot, ok) {
+        function hostRegisterGuess(peerId, ok, wonBingo) {
             if (!state.isHost || state.mpGuesses.has(peerId)) return;
-            state.mpGuesses.set(peerId, { slot, ok });
+            state.mpGuesses.set(peerId, { ok, wonBingo });
             const p = state.mpPlayers.find(x => x.id === peerId);
             if (p) p.ready = true;
 
@@ -2148,7 +2431,9 @@
                     results.push({ id: pl.id, nick: pl.nick, hit, score: pl.score });
                 });
 
-                const finished = state.mpPlayers.some(pl => pl.score >= state.goal) || state.deck.length === 0;
+                const finished = state.mpGameMode === 'bingo'
+                    ? (state.mpPlayers.some(pl => pl.score >= 25) || state.deck.length === 0)
+                    : (state.mpPlayers.some(pl => pl.score >= state.goal) || state.deck.length === 0);
                 state.mpFinished = finished;
 
                 const revealMsg = {
@@ -2170,10 +2455,31 @@
             state.mpFinished = msg.finished;
             const s = msg.song;
 
-            // Sprawdź czy ja trafiłem i dodaj kartę na moją oś czasu
             const myRes = msg.results.find(r => r.id === state.myPeerId);
             const myHit = !!(myRes && myRes.hit);
-            if (myHit) {
+
+            if (state.mpGameMode === 'bingo') {
+                const idx = state.pendingBingoIdx;
+                if (idx !== null && idx !== undefined && state.bingoCells[idx]) {
+                    if (myHit) {
+                        state.bingoCells[idx].hit = true;
+                        state.bingoCells[idx].hitYear = s.year;
+                        state.bingoHits++;
+                    } else {
+                        const board = $('bingoBoard');
+                        if (board && board.children[idx]) {
+                            board.children[idx].classList.add('miss');
+                            setTimeout(() => board.children[idx]?.classList.remove('miss'), 450);
+                        }
+                    }
+                }
+                state.pendingBingoIdx = null;
+                state.bingoSelectedIdx = null;
+                if (myHit && checkBingoWin(state.bingoGoal)) {
+                    state.mpFinished = true;
+                    toast('🎉 BINGO! Wygrywasz!');
+                }
+            } else if (myHit) {
                 const placed = { ...s, artworkUrl: msg.media?.artworkUrl || getPlaceholderArt(s.year) };
                 state.timeline.splice(state.selectedSlot ?? 0, 0, placed);
                 state.timeline.sort((a, b) => a.year - b.year);
@@ -2190,20 +2496,21 @@
                 ? `✅ TRAFIONE! Rok premiery: ${s.year}`
                 : `❌ PUDŁO! Prawdziwy rok to ${s.year}`;
 
-            // Podsumowanie rundy dla wszystkich graczy
+            const isBingo = state.mpGameMode === 'bingo';
             const sum = $('mpRoundSummary');
             sum.innerHTML = '<strong>Wyniki rundy:</strong>' + msg.results.map(r => `
                 <div class="mp-sum-row">
                     <span>${r.hit ? '✅' : '❌'} ${escapeHtml(r.nick)}</span>
-                    <strong>${r.score}/${state.goal}</strong>
+                    <strong>${isBingo ? `${r.score}/25` : `${r.score}/${state.goal}`}</strong>
                 </div>
             `).join('');
             sum.classList.add('show');
 
             updateHud();
-            renderTimeline();
+            if (isBingo) renderBingoBoard();
+            else renderTimeline();
 
-            if (msg.finished) {
+            if (state.mpFinished) {
                 $('btnActionMain').disabled = false;
                 $('btnActionMain').textContent = '🏁 ZOBACZ WYNIK';
             } else if (state.isHost) {
@@ -2220,6 +2527,7 @@
             if (state.mode === 'mp') {
                 const sorted = [...state.mpPlayers].sort((a, b) => b.score - a.score);
                 const winner = sorted[0];
+                const isBingo = state.mpGameMode === 'bingo';
                 $('endEmoji').textContent = '🏆';
                 $('endTitle').textContent = winner ? `Wygrywa ${winner.nick}!` : 'Koniec gry!';
                 $('endSubtitle').textContent = `Wyniki po rundzie ${state.mpRound}`;
@@ -2227,15 +2535,15 @@
                 list.innerHTML = sorted.map((p, i) => `
                     <div class="end-card-row" style="border-left-color:${i === 0 ? '#fbbf24' : '#00f0ff'};justify-content:space-between;">
                         <strong>${i + 1}. ${escapeHtml(p.nick)}</strong>
-                        <span>${p.score}/${state.goal} kart</span>
+                        <span>${isBingo ? `${p.score}/25 pól` : `${p.score}/${state.goal} kart`}</span>
                     </div>
-                `).join('') + '<div style="font-size:0.75rem;color:#9ca3c7;margin:10px 0 4px 0;font-weight:700;">Twoja oś czasu:</div>' +
+                `).join('') + (!isBingo ? ('<div style="font-size:0.75rem;color:#9ca3c7;margin:10px 0 4px 0;font-weight:700;">Twoja oś czasu:</div>' +
                 state.timeline.map(c => `
                     <div class="end-card-row" style="border-left-color:${getDecadeColor(c.year)};">
                         <strong style="color:${getDecadeColor(c.year)};">${c.year}</strong>
                         <span>${escapeHtml(c.title)} — ${escapeHtml(c.artist)}</span>
                     </div>
-                `).join('');
+                `).join('')) : '');
             } else {
                 const won = state.timeline.length >= state.goal;
                 $('endEmoji').textContent = won ? '🏆' : '💔';
@@ -2255,7 +2563,7 @@
         }
 
         /* =====================================================================
-           6. ZDARZENIA INTERFEJSU
+           7. ZDARZENIA INTERFEJSU
            ===================================================================== */
         $('btnSplashStart').onclick = () => {
             state.iosUnlocked = true;
@@ -2280,6 +2588,37 @@
             else bgMusic.pause();
         };
 
+        // Przełączniki Hosta: Tryb gry (Oś czasu / Bingo 5x5)
+        $('mpModeRow').onclick = e => {
+            const btn = e.target.closest('.chip-btn');
+            if (!btn) return;
+            state.mpGameMode = btn.dataset.mpmode;
+            document.querySelectorAll('#mpModeRow .chip-btn').forEach(b => b.classList.toggle('selected', b === btn));
+            $('mpBingoGoalWrap').style.display = state.mpGameMode === 'bingo' ? 'block' : 'none';
+            $('mpTimelineGoalWrap').style.display = state.mpGameMode === 'bingo' ? 'none' : 'block';
+            if (state.mpGameMode === 'bingo' && (state.selectedPack === 'retro' || state.selectedPack === 'modern')) {
+                state.selectedPack = 'mix';
+                toast('W Bingo wyłączono kategorie „Lata 80. i 90.” oraz „Hity 2000+”.');
+            }
+            initPacksUI();
+        };
+
+        // Przełączniki Hosta: Warunek wygranej Bingo (1 Linia / Pełna tablica)
+        $('mpBingoGoalRow').onclick = e => {
+            const btn = e.target.closest('.chip-btn');
+            if (!btn) return;
+            state.bingoGoal = btn.dataset.bgoal;
+            document.querySelectorAll('#mpBingoGoalRow .chip-btn').forEach(b => b.classList.toggle('selected', b === btn));
+        };
+
+        // Przełączniki Hosta: Gdzie gra muzyka (U wszystkich / Tylko u Hosta)
+        $('mpAudioModeRow').onclick = e => {
+            const btn = e.target.closest('.chip-btn');
+            if (!btn) return;
+            state.mpAudioMode = btn.dataset.amode;
+            document.querySelectorAll('#mpAudioModeRow .chip-btn').forEach(b => b.classList.toggle('selected', b === btn));
+        };
+
         const bindGoalRow = rowId => {
             $(rowId).onclick = e => {
                 const btn = e.target.closest('.chip-btn');
@@ -2296,6 +2635,7 @@
         $('btnStartSolo').onclick = startSoloGame;
 
         $('vinylClick').onclick = () => {
+            if (state.mode === 'mp' && state.mpAudioMode === 'host' && !state.isHost) return;
             if (state.phase !== 'guessing' && state.phase !== 'locked' && state.phase !== 'reveal') return;
             if (audio.paused) {
                 audio.play().then(() => $('vinylDisc').classList.add('spinning')).catch(() => {});
@@ -2415,7 +2755,7 @@
                             mpBroadcast({ type: 'LOBBY_PLAYERS', players: state.mpPlayers });
                             toast(`${data.nick} dołączył!`);
                         } else if (data.type === 'MP_GUESS') {
-                            hostRegisterGuess(conn.peer, data.slot, data.ok);
+                            hostRegisterGuess(conn.peer, data.ok, data.wonBingo);
                         }
                     });
                     conn.on('close', () => {
