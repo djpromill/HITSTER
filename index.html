@@ -32,14 +32,6 @@
             --purple: #a855f7;
             --text-main: #f8fafc;
             --text-muted: #a6adc8;
-
-            /* Kolory dekad */
-            --dec-old: #f59e0b;
-            --dec-80s: #ff2e93;
-            --dec-90s: #00f0ff;
-            --dec-00s: #84cc16;
-            --dec-10s: #a855f7;
-            --dec-20s: #fb7185;
         }
 
         * {
@@ -60,7 +52,6 @@
             user-select: none;
         }
 
-        /* Główna ramka aplikacji 9:16 z tłem tlo.jpg */
         .phone-frame {
             position: relative;
             width: 100%;
@@ -87,7 +78,6 @@
             z-index: 0;
         }
 
-        /* System ekranów */
         .screen {
             position: relative;
             z-index: 1;
@@ -102,9 +92,7 @@
             display: flex;
         }
 
-        /* =====================================================================
-           EKRAN 0: SPLASH SCREEN (GŁOŚNIK)
-           ===================================================================== */
+        /* EKRAN 0: SPLASH SCREEN */
         #screenSplash {
             position: relative;
             background-color: #050814;
@@ -116,9 +104,7 @@
 
         .splash-tap-zone {
             position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            left: 0; right: 0; bottom: 0;
             height: 55%;
             width: 100%;
             border: none;
@@ -129,8 +115,7 @@
 
         .splash-cta-wrap {
             position: absolute;
-            left: 16px;
-            right: 16px;
+            left: 16px; right: 16px;
             bottom: calc(26px + env(safe-area-inset-bottom, 0px));
             z-index: 2;
             pointer-events: none;
@@ -158,9 +143,7 @@
             50% { transform: scale(1.03); }
         }
 
-        /* =====================================================================
-           EKRAN 1: MENU GŁÓWNE (WYBÓR TRYBU)
-           ===================================================================== */
+        /* EKRAN 1: MENU GŁÓWNE */
         .home-wrap {
             flex: 1;
             display: flex;
@@ -196,9 +179,7 @@
             backdrop-filter: blur(10px);
         }
 
-        .mode-card:active {
-            transform: scale(0.98);
-        }
+        .mode-card:active { transform: scale(0.98); }
 
         .mode-card.mp {
             border-color: rgba(255, 46, 147, 0.6);
@@ -206,58 +187,28 @@
         }
 
         .mode-icon {
-            width: 52px;
-            height: 52px;
+            width: 52px; height: 52px;
             border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             font-size: 1.6rem;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.12);
             flex-shrink: 0;
         }
 
-        .mode-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .mode-title-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .mode-title {
-            font-size: 1.1rem;
-            font-weight: 800;
-        }
+        .mode-info { flex: 1; min-width: 0; }
+        .mode-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .mode-title { font-size: 1.1rem; font-weight: 800; }
 
         .badge-mp {
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 999px;
+            font-size: 0.68rem; font-weight: 800;
+            padding: 3px 8px; border-radius: 999px;
             background: linear-gradient(90deg, var(--purple), var(--pink));
-            color: #fff;
-            text-transform: uppercase;
+            color: #fff; text-transform: uppercase;
         }
 
-        .mode-desc {
-            font-size: 0.8rem;
-            color: #cbd5e1;
-            margin-top: 4px;
-            line-height: 1.35;
-        }
-
-        .home-utils {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 6px;
-        }
+        .mode-desc { font-size: 0.8rem; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+        .home-utils { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 
         .btn-ghost {
             width: 100%;
@@ -266,25 +217,16 @@
             background: rgba(10, 9, 24, 0.84);
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.86rem;
-            font-weight: 700;
+            font-family: inherit; font-size: 0.86rem; font-weight: 700;
             cursor: pointer;
             backdrop-filter: blur(8px);
         }
 
-        .btn-ghost.danger {
-            color: #fda4af;
-            border-color: rgba(255, 77, 109, 0.45);
-        }
+        .btn-ghost.danger { color: #fda4af; border-color: rgba(255, 77, 109, 0.45); }
 
-        /* =====================================================================
-           PRZYCISKI GŁÓWNE I GÓRNY PASEK
-           ===================================================================== */
+        /* PASKI I PRZYCISKI */
         .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between;
             gap: 8px;
             padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px 14px;
             background: rgba(6, 5, 14, 0.65);
@@ -292,135 +234,69 @@
             flex-shrink: 0;
         }
 
-        .topbar-title {
-            font-size: 0.96rem;
-            font-weight: 800;
-            text-align: center;
-            flex: 1;
-        }
+        .topbar-title { font-size: 0.96rem; font-weight: 800; text-align: center; flex: 1; }
 
         .btn-back, .icon-btn {
-            height: 36px;
-            padding: 0 12px;
+            height: 36px; padding: 0 12px;
             border-radius: 11px;
             background: rgba(14, 12, 30, 0.86);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.82rem;
-            font-weight: 700;
+            font-family: inherit; font-size: 0.82rem; font-weight: 700;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
         }
 
-        .icon-btn {
-            width: 36px;
-            padding: 0;
-            font-size: 1rem;
-        }
+        .icon-btn { width: 36px; padding: 0; font-size: 1rem; }
 
         .btn-primary {
-            width: 100%;
-            padding: 15px 18px;
-            border: none;
-            border-radius: 16px;
+            width: 100%; padding: 15px 18px;
+            border: none; border-radius: 16px;
             background: linear-gradient(135deg, #ff2e93 0%, #9333ea 100%);
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.98rem;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            cursor: pointer;
+            color: #fff; font-family: inherit; font-size: 0.98rem; font-weight: 800;
+            letter-spacing: 0.02em; cursor: pointer;
             box-shadow: 0 8px 24px rgba(255, 46, 147, 0.35);
             transition: transform 0.12s ease, opacity 0.2s ease;
         }
 
-        .btn-primary:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .btn-confirm {
-            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
-            box-shadow: 0 8px 22px rgba(0, 198, 255, 0.32);
-        }
+        .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-confirm { background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); box-shadow: 0 8px 22px rgba(0, 198, 255, 0.32); }
 
         .btn-secondary {
-            width: 100%;
-            padding: 12px 14px;
+            width: 100%; padding: 12px 14px;
             border-radius: 14px;
             background: rgba(255, 255, 255, 0.09);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 700;
+            font-family: inherit; font-size: 0.9rem; font-weight: 700;
             cursor: pointer;
         }
 
-        /* =====================================================================
-           EKRAN 2: KONFIGURACJA SOLO / MULTIPLAYER
-           ===================================================================== */
-        .setup-scroll {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px 14px 18px 14px;
-        }
-
-        #screenSoloSetup .setup-scroll {
-            padding-top: 195px;
-        }
+        /* KONFIGURACJA SOLO / MULTI */
+        .setup-scroll { flex: 1; overflow-y: auto; padding: 12px 14px 18px 14px; }
+        #screenSoloSetup .setup-scroll { padding-top: 195px; }
 
         .section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.74rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #cbd5e1;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.08em; color: #cbd5e1;
             margin: 10px 0 8px 0;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
         }
 
-        .pack-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
+        .pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
         .pack-card, .chip-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 2px;
-            padding: 11px 12px;
-            border-radius: 14px;
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+            padding: 11px 12px; border-radius: 14px;
             background: rgba(10, 9, 24, 0.88);
             border: 1.5px solid rgba(255, 255, 255, 0.14);
-            color: var(--text-main);
-            font-family: inherit;
-            text-align: left;
-            cursor: pointer;
+            color: var(--text-main); font-family: inherit; text-align: left; cursor: pointer;
         }
 
-        .pack-card strong, .chip-btn strong {
-            font-size: 0.86rem;
-            font-weight: 800;
-        }
-
-        .pack-card small, .chip-btn small {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-        }
+        .pack-card strong, .chip-btn strong { font-size: 0.86rem; font-weight: 800; }
+        .pack-card small, .chip-btn small { font-size: 0.72rem; color: var(--text-muted); }
 
         .pack-card.selected, .chip-btn.selected {
             border-color: var(--cyan);
@@ -428,16 +304,8 @@
             box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
         }
 
-        .goal-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-
-        .chip-btn {
-            align-items: center;
-            text-align: center;
-        }
+        .goal-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .chip-btn { align-items: center; text-align: center; }
 
         .sticky-bottom {
             padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)) 14px;
@@ -446,106 +314,82 @@
             flex-shrink: 0;
         }
 
-        /* Formularz P2P */
         .mp-box {
-            padding: 14px;
-            border-radius: 18px;
+            padding: 14px; border-radius: 18px;
             background: rgba(10, 9, 24, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.15);
             margin-bottom: 12px;
         }
 
         .mp-input {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
+            width: 100%; padding: 12px 14px; border-radius: 12px;
             background: rgba(0, 0, 0, 0.45);
             border: 1.5px solid rgba(255, 255, 255, 0.18);
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.96rem;
-            font-weight: 700;
-            outline: none;
-            margin-bottom: 10px;
+            color: #fff; font-family: inherit; font-size: 0.96rem; font-weight: 700;
+            outline: none; margin-bottom: 10px;
         }
 
-        .mp-input:focus {
-            border-color: var(--cyan);
-        }
+        .mp-input:focus { border-color: var(--cyan); }
 
         .room-code-big {
-            text-align: center;
-            font-size: 2.3rem;
-            font-weight: 900;
-            letter-spacing: 0.22em;
-            color: var(--cyan);
-            padding: 10px 0;
-            text-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
+            text-align: center; font-size: 2.3rem; font-weight: 900;
+            letter-spacing: 0.22em; color: var(--cyan);
+            padding: 10px 0; text-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
         }
 
         .lobby-player {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 9px 12px;
-            border-radius: 11px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 12px; border-radius: 11px;
             background: rgba(255, 255, 255, 0.07);
-            margin-bottom: 6px;
-            font-size: 0.86rem;
-            font-weight: 700;
+            margin-bottom: 6px; font-size: 0.86rem; font-weight: 700;
         }
 
-        /* =====================================================================
-           EKRAN 3: ROZGRYWKA (SOLO I MULTIPLAYER)
-           ===================================================================== */
+        /* ROZGRYWKA */
         .hud-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
             padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 6px 10px;
             background: rgba(6, 5, 14, 0.78);
             flex-shrink: 0;
         }
 
-        .hud-pills {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
+        .hud-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
         .hud-pill {
-            padding: 5px 9px;
-            border-radius: 999px;
+            padding: 5px 9px; border-radius: 999px;
             background: rgba(20, 18, 42, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            font-size: 0.76rem;
-            font-weight: 800;
+            font-size: 0.76rem; font-weight: 800;
         }
 
         .hud-pill.cyan { color: var(--cyan); border-color: rgba(0, 240, 255, 0.4); }
         .hud-pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
 
         .mp-players-strip {
-            display: flex;
-            gap: 6px;
-            overflow-x: auto;
+            display: flex; gap: 6px; overflow-x: auto;
             padding: 4px 10px 6px 10px;
+            background: rgba(6, 5, 14, 0.6);
             flex-shrink: 0;
         }
 
         .mp-score {
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: rgba(14, 12, 30, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            font-size: 0.74rem;
-            font-weight: 700;
+            padding: 5px 10px; border-radius: 999px;
+            background: rgba(14, 12, 30, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 0.74rem; font-weight: 700;
             white-space: nowrap;
         }
 
-        /* Odtwarzacz z obracającym się winylem */
+        .mp-score.ready {
+            border-color: var(--green);
+            background: rgba(34, 197, 94, 0.2);
+            color: #bbf7d0;
+        }
+
+        .mp-score.thinking {
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fef08a;
+        }
+
         .audio-deck {
             margin: 6px 10px 8px 10px;
             padding: 10px 12px;
@@ -556,53 +400,24 @@
             backdrop-filter: blur(10px);
         }
 
-        .deck-main {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .vinyl-box {
-            position: relative;
-            width: 68px;
-            height: 68px;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
+        .deck-main { display: flex; align-items: center; gap: 12px; }
+        .vinyl-box { position: relative; width: 68px; height: 68px; flex-shrink: 0; cursor: pointer; }
 
         .vinyl-disc {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
+            width: 68px; height: 68px; border-radius: 50%;
             background:
                 radial-gradient(circle at center, #0b0a16 0 13%, transparent 14%),
                 radial-gradient(circle at center, #ff2e93 0 32%, #1e1b38 33% 36%, transparent 37%),
                 repeating-radial-gradient(circle at center, #141320 0px, #141320 3px, #25233c 4px, #141320 5px);
             border: 1.5px solid rgba(255, 255, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             animation: spinVinyl 4s linear infinite;
             animation-play-state: paused;
         }
 
-        .vinyl-disc.spinning {
-            animation-play-state: running;
-            box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
-        }
-
-        .vinyl-disc::after {
-            content: "▶";
-            font-size: 0.95rem;
-            color: #fff;
-            margin-left: 2px;
-        }
-
-        .vinyl-disc.spinning::after {
-            content: "❚❚";
-            font-size: 0.85rem;
-            margin-left: 0;
-        }
+        .vinyl-disc.spinning { animation-play-state: running; box-shadow: 0 0 18px rgba(0, 240, 255, 0.4); }
+        .vinyl-disc::after { content: "▶"; font-size: 0.95rem; color: #fff; margin-left: 2px; }
+        .vinyl-disc.spinning::after { content: "❚❚"; font-size: 0.85rem; margin-left: 0; }
 
         @keyframes spinVinyl {
             from { transform: rotate(0deg); }
@@ -610,149 +425,90 @@
         }
 
         .deck-cover {
-            width: 68px;
-            height: 68px;
-            border-radius: 12px;
-            object-fit: cover;
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            width: 68px; height: 68px; border-radius: 12px;
+            object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.22);
             display: none;
         }
 
-        .deck-info {
-            flex: 1;
-            min-width: 0;
-        }
+        .deck-info { flex: 1; min-width: 0; }
 
         .deck-status {
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: var(--cyan);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 0.82rem; font-weight: 800; color: var(--cyan);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             margin-bottom: 4px;
         }
 
-        .deck-range {
-            width: 100%;
-            height: 6px;
-            accent-color: var(--cyan);
-        }
+        .deck-range { width: 100%; height: 6px; accent-color: var(--cyan); }
+        .deck-time { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
 
-        .deck-time {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .token-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 8px;
-        }
+        .token-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 
         .btn-token {
-            padding: 8px 6px;
-            border-radius: 11px;
+            padding: 8px 6px; border-radius: 11px;
             background: rgba(251, 191, 36, 0.14);
             border: 1px solid rgba(251, 191, 36, 0.4);
-            color: #fde68a;
-            font-family: inherit;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
+            color: #fde68a; font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
         }
 
-        .btn-token:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+        .btn-token:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .hint-banner {
-            display: none;
-            margin-top: 7px;
-            padding: 6px 10px;
-            border-radius: 10px;
-            background: rgba(251, 191, 36, 0.16);
+            display: none; margin-top: 7px; padding: 6px 10px;
+            border-radius: 10px; background: rgba(251, 191, 36, 0.16);
             border: 1px solid rgba(251, 191, 36, 0.45);
-            color: #fef08a;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-align: center;
+            color: #fef08a; font-size: 0.78rem; font-weight: 700; text-align: center;
         }
-
-        .hint-banner.show {
-            display: block;
-        }
+        .hint-banner.show { display: block; }
 
         .reveal-banner {
+            display: none; margin-top: 8px; padding: 9px 10px;
+            border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+            text-align: center; line-height: 1.35;
+        }
+        .reveal-banner.hit { display: block; background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+        .reveal-banner.miss { display: block; background: rgba(255, 77, 109, 0.18); border: 1px solid rgba(255, 77, 109, 0.55); color: #fecdd3; }
+
+        .mp-round-summary {
             display: none;
             margin-top: 8px;
-            padding: 9px 10px;
+            padding: 8px 10px;
             border-radius: 12px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-align: center;
-            line-height: 1.35;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.78rem;
+            line-height: 1.45;
         }
-
-        .reveal-banner.hit {
-            display: block;
-            background: rgba(34, 197, 94, 0.18);
-            border: 1px solid rgba(34, 197, 94, 0.55);
-            color: #bbf7d0;
-        }
-
-        .reveal-banner.miss {
-            display: block;
-            background: rgba(255, 77, 109, 0.18);
-            border: 1px solid rgba(255, 77, 109, 0.55);
-            color: #fecdd3;
-        }
-
-        /* Pionowa oś czasu z wyższymi kartami i okładkami */
-        .timeline-scroll {
-            flex: 1;
-            overflow-y: auto;
-            padding: 6px 10px 16px 10px;
+        .mp-round-summary.show { display: block; }
+        .mp-sum-row {
             display: flex;
-            flex-direction: column;
-            gap: 8px;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+
+        /* PIONOWA OŚ CZASU */
+        .timeline-scroll {
+            flex: 1; overflow-y: auto;
+            padding: 6px 10px 16px 10px;
+            display: flex; flex-direction: column; gap: 8px;
         }
 
         .slot-btn {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 13px;
+            width: 100%; padding: 10px 12px; border-radius: 13px;
             border: 1.5px dashed rgba(0, 240, 255, 0.45);
             background: rgba(0, 240, 255, 0.08);
-            color: var(--cyan);
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            cursor: pointer;
-            text-align: center;
+            color: var(--cyan); font-family: inherit; font-size: 0.78rem;
+            font-weight: 800; letter-spacing: 0.02em; cursor: pointer; text-align: center;
         }
 
         .slot-btn.selected {
-            border-style: solid;
-            border-color: var(--pink);
+            border-style: solid; border-color: var(--pink);
             background: linear-gradient(90deg, rgba(255, 46, 147, 0.3), rgba(147, 51, 234, 0.25));
-            color: #fff;
-            box-shadow: 0 0 16px rgba(255, 46, 147, 0.35);
+            color: #fff; box-shadow: 0 0 16px rgba(255, 46, 147, 0.35);
         }
 
         .timeline-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 112px;
-            padding: 12px 14px;
-            border-radius: 18px;
+            display: flex; align-items: center; gap: 12px;
+            min-height: 112px; padding: 12px 14px; border-radius: 18px;
             background: rgba(16, 14, 34, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-left-width: 6px;
@@ -760,134 +516,59 @@
         }
 
         .card-art {
-            width: 82px;
-            height: 82px;
-            border-radius: 12px;
-            object-fit: cover;
-            flex-shrink: 0;
+            width: 82px; height: 82px; border-radius: 12px;
+            object-fit: cover; flex-shrink: 0;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
-        .card-meta {
-            flex: 1;
-            min-width: 0;
-        }
+        .card-meta { flex: 1; min-width: 0; }
+        .card-year { font-size: 1.55rem; font-weight: 900; line-height: 1.05; margin-bottom: 4px; }
+        .card-title { font-size: 0.96rem; font-weight: 800; color: #fff; line-height: 1.2; }
+        .card-artist { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
 
-        .card-year {
-            font-size: 1.55rem;
-            font-weight: 900;
-            line-height: 1.05;
-            margin-bottom: 4px;
-        }
-
-        .card-title {
-            font-size: 0.96rem;
-            font-weight: 800;
-            color: #fff;
-            line-height: 1.2;
-        }
-
-        .card-artist {
-            font-size: 0.8rem;
-            color: #cbd5e1;
-            margin-top: 2px;
-        }
-
-        /* =====================================================================
-           MODALE I POWIADOMIENIA TOAST
-           ===================================================================== */
+        /* MODALE I TOASTY */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 200;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(5, 4, 14, 0.82);
-            backdrop-filter: blur(8px);
+            position: fixed; inset: 0; z-index: 200;
+            display: none; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(5, 4, 14, 0.82); backdrop-filter: blur(8px);
         }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
+        .modal-backdrop.open { display: flex; }
 
         .modal-box {
-            width: 100%;
-            max-width: 400px;
-            max-height: 88dvh;
-            overflow-y: auto;
-            border-radius: 22px;
-            background: #14122a;
+            width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto;
+            border-radius: 22px; background: #14122a;
             border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 20px;
-            text-align: center;
+            padding: 20px; text-align: center;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
         }
-
-        .modal-box h2 {
-            font-size: 1.35rem;
-            font-weight: 900;
-            margin-bottom: 6px;
-        }
-
-        .modal-box p {
-            font-size: 0.86rem;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-        }
-
-        .modal-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .modal-box h2 { font-size: 1.35rem; font-weight: 900; margin-bottom: 6px; }
+        .modal-box p { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px; }
+        .modal-actions { display: flex; flex-direction: column; gap: 8px; }
 
         .end-cards-list {
-            max-height: 250px;
-            overflow-y: auto;
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin: 12px 0 16px 0;
+            max-height: 250px; overflow-y: auto; text-align: left;
+            display: flex; flex-direction: column; gap: 6px; margin: 12px 0 16px 0;
         }
-
         .end-card-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 10px;
-            border-radius: 11px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px; border-radius: 11px;
             background: rgba(255, 255, 255, 0.06);
-            border-left: 4px solid var(--cyan);
-            font-size: 0.82rem;
+            border-left: 4px solid var(--cyan); font-size: 0.82rem;
         }
 
         .toast-wrap {
-            position: fixed;
-            top: calc(12px + env(safe-area-inset-top, 0px));
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 300;
-            width: 90%;
-            max-width: 380px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            pointer-events: none;
+            position: fixed; top: calc(12px + env(safe-area-inset-top, 0px));
+            left: 50%; transform: translateX(-50%);
+            z-index: 300; width: 90%; max-width: 380px;
+            display: flex; flex-direction: column; gap: 6px; pointer-events: none;
         }
-
         .toast {
-            padding: 10px 14px;
-            border-radius: 12px;
+            padding: 10px 14px; border-radius: 12px;
             background: rgba(15, 13, 36, 0.96);
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-left: 4px solid var(--cyan);
-            color: #fff;
-            font-size: 0.82rem;
-            font-weight: 700;
+            color: #fff; font-size: 0.82rem; font-weight: 700;
         }
     </style>
 </head>
@@ -926,7 +607,7 @@
                             <span class="mode-title">Gra Sieciowa</span>
                             <span class="badge-mp">2–6 graczy</span>
                         </div>
-                        <div class="mode-desc">Wszyscy na raz! Ta sama karta startowa, bez żyć — kto pierwszy ułoży cel, wygrywa!</div>
+                        <div class="mode-desc">Wszyscy na raz! Ta sama karta startowa, bez żyć i żetonów — kto pierwszy ułoży cel, wygrywa!</div>
                     </div>
                     <span>›</span>
                 </button>
@@ -1022,6 +703,7 @@
                     <div class="hud-pill cyan">🎵 <span id="hudCards">1/10</span></div>
                     <div id="hudLives" class="hud-pill">❤️❤️❤️</div>
                     <div id="hudTokens" class="hud-pill gold">🪙 2</div>
+                    <div id="hudRound" class="hud-pill" style="display:none;">Runda 1</div>
                 </div>
                 <div style="display:flex;gap:6px;">
                     <button class="icon-btn btnFsToggle">⛶</button>
@@ -1051,6 +733,7 @@
 
                 <div id="hintBanner" class="hint-banner"></div>
                 <div id="revealBanner" class="reveal-banner"></div>
+                <div id="mpRoundSummary" class="mp-round-summary"></div>
             </div>
 
             <div id="timelineScroll" class="timeline-scroll"></div>
@@ -1647,7 +1330,7 @@
             ["Calm Down", "Rema & Selena Gomez", 2022, "world", ["party"]],
             ["I'm Good (Blue)", "David Guetta & Bebe Rexha", 2022, "world", ["party"]],
 
-            // --- I. DODATKOWE POLSKIE HITY (LATA 60.–2026) ---
+            // --- I. DODATKOWE POLSKIE HITY ---
             ["Czarny Alibaba", "Helena Majdaniec", 1963, "pl", ["party"]],
             ["Rudy rydz", "Helena Majdaniec", 1964, "pl", ["party"]],
             ["Anna Maria", "Czerwone Gitary", 1968, "pl", ["rock"]],
@@ -1720,7 +1403,6 @@
             ["Tyle samo prawd ile kłamstw", "Izabela Trojanowska", 1981, "pl", ["rock"]],
             ["Za ostatni grosz", "Budka Suflera", 1982, "pl", ["rock"]],
             ["Cień wielkiej góry", "Budka Suflera", 1975, "pl", ["rock"]],
-            ["Jolka, Jolka pamiętasz", "Budka Suflera", 1982, "pl", ["rock"], "Jolka Jolka pamietasz"],
             ["Sen o dolinie", "Budka Suflera", 1974, "pl", ["rock"]],
             ["Jest taki samotny dom", "Budka Suflera", 1975, "pl", ["rock"]],
             ["Mój jest ten kawałek podłogi", "Mr. Zoob", 1984, "pl", ["rock", "party"]],
@@ -1821,7 +1503,7 @@
             ["Sobie i Wam", "Męskie Granie Orkiestra 2019", 2019, "pl", ["rock"]],
             ["Świt", "Męskie Granie Orkiestra 2020", 2020, "pl", ["rock"]],
 
-            // --- J. DODATKOWE SOUNDTRACKI: FILMY, BAJKI I SERIALE (DO ~150 HITÓW) ---
+            // --- J. DODATKOWE SOUNDTRACKI: FILMY, BAJKI I SERIALE (~150 HITÓW) ---
             ["James Bond Theme", "John Barry", 1962, "world", ["movies"], "James Bond Theme John Barry"],
             ["Moon River", "Audrey Hepburn", 1961, "world", ["movies"], "Moon River Breakfast at Tiffanys"],
             ["Goldfinger", "Shirley Bassey", 1964, "world", ["movies"]],
@@ -1949,7 +1631,7 @@
         }
 
         /* =====================================================================
-           2. STAN APLIKACJI I REFERENCJE DOM
+           2. STAN APLIKACJI (SOLO + PEŁNY MULTIPLAYER P2P „WSZYSCY NA RAZ”)
            ===================================================================== */
         const state = {
             mode: 'solo', // 'solo' | 'mp'
@@ -1962,17 +1644,22 @@
             selectedSlot: null,
             lives: 3,
             tokens: 2,
-            phase: 'splash', // 'splash' | 'home' | 'loading' | 'guessing' | 'reveal' | 'end'
+            phase: 'splash', // 'splash' | 'home' | 'loading' | 'guessing' | 'locked' | 'reveal' | 'end'
             musicEnabled: true,
             iosUnlocked: false,
             loadToken: 0,
-            // P2P
+            // P2P Multiplayer
             peer: null,
+            myPeerId: '',
+            myNick: 'Gracz',
             isHost: false,
             roomCode: '',
-            conns: new Map(),
-            hostConn: null,
-            players: []
+            conns: new Map(),     // peerId -> DataConnection (Host)
+            hostConn: null,       // DataConnection (Guest)
+            mpPlayers: [],        // [{ id, nick, score, ready, lastHit, isHost }]
+            mpGuesses: new Map(), // peerId -> slotIndex (Host)
+            mpRound: 1,
+            mpFinished: false
         };
 
         const $ = id => document.getElementById(id);
@@ -2049,7 +1736,6 @@
         }
 
         async function fetchTrackMedia(song) {
-            // 1. iTunes
             try {
                 const country = song.region === 'pl' ? 'PL' : 'US';
                 const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(song.query)}&media=music&entity=song&limit=8&country=${country}&_=${Date.now()}`);
@@ -2065,7 +1751,6 @@
                     };
                 }
             } catch (e) {}
-            // 2. Deezer JSONP
             try {
                 const data = await fetchJsonp(`https://api.deezer.com/search?q=${encodeURIComponent(song.query)}&limit=8&output=jsonp`);
                 const list = (data.data || []).filter(r => r.preview);
@@ -2083,7 +1768,7 @@
         }
 
         /* =====================================================================
-           3. UI I LOGIKA GRY SOLO
+           3. WSPÓLNE UI (KATEGORIE, HUD, PASEK GRACZY, OŚ CZASU)
            ===================================================================== */
         function initPacksUI() {
             $('soloTotalCount').textContent = `${SONG_DB.length} hitów`;
@@ -2106,19 +1791,50 @@
                     grid.appendChild(btn);
                 });
             };
-
             renderGrid('soloPackGrid');
             renderGrid('mpPackGrid');
         }
 
         function updateHud() {
+            const isMp = state.mode === 'mp';
             $('hudCards').textContent = `${state.timeline.length}/${state.goal}`;
-            $('hudLives').style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
-            $('hudTokens').style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
-            $('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
-            $('hudTokens').textContent = `🪙 ${state.tokens}`;
-            $('btnHintDecade').disabled = state.phase !== 'guessing' || state.tokens <= 0;
-            $('btnSwapSong').disabled = state.phase !== 'guessing' || state.tokens <= 0;
+            // W multiplayerze BEZ żyć i BEZ żetonów!
+            $('hudLives').style.display = isMp ? 'none' : 'inline-flex';
+            $('hudTokens').style.display = isMp ? 'none' : 'inline-flex';
+            $('tokenRow').style.display = isMp ? 'none' : 'grid';
+            $('hudRound').style.display = isMp ? 'inline-flex' : 'none';
+            $('mpStrip').style.display = isMp ? 'flex' : 'none';
+
+            if (!isMp) {
+                $('hudLives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+                $('hudTokens').textContent = `🪙 ${state.tokens}`;
+                $('btnHintDecade').disabled = state.phase !== 'guessing' || state.tokens <= 0;
+                $('btnSwapSong').disabled = state.phase !== 'guessing' || state.tokens <= 0;
+            } else {
+                $('hudRound').textContent = `Runda ${state.mpRound}`;
+                renderMpStrip();
+            }
+        }
+
+        function renderMpStrip() {
+            const strip = $('mpStrip');
+            strip.innerHTML = '';
+            state.mpPlayers.forEach(p => {
+                const chip = document.createElement('div');
+                let statusIcon = '⏳';
+                let cls = 'thinking';
+                if (state.phase === 'reveal' || state.phase === 'end') {
+                    statusIcon = p.lastHit === true ? '✅' : (p.lastHit === false ? '❌' : '');
+                    cls = p.lastHit === true ? 'ready' : '';
+                } else if (p.ready) {
+                    statusIcon = '✅';
+                    cls = 'ready';
+                }
+                chip.className = `mp-score ${cls}`;
+                const me = p.id === state.myPeerId ? ' (Ty)' : '';
+                chip.textContent = `${statusIcon} ${p.nick}${me}: ${p.score}/${state.goal}`;
+                strip.appendChild(chip);
+            });
         }
 
         function getRangeLabel(idx) {
@@ -2130,6 +1846,7 @@
         function renderTimeline() {
             const box = $('timelineScroll');
             box.innerHTML = '';
+            const canPick = state.phase === 'guessing';
             for (let i = 0; i <= state.timeline.length; i++) {
                 if (state.phase !== 'reveal') {
                     const slot = document.createElement('button');
@@ -2137,7 +1854,7 @@
                     slot.textContent = state.selectedSlot === i
                         ? `✓ WYBRANO (${getRangeLabel(i)})`
                         : `+ WSTAW TUTAJ (${getRangeLabel(i)})`;
-                    slot.disabled = state.phase !== 'guessing';
+                    slot.disabled = !canPick;
                     slot.onclick = () => {
                         state.selectedSlot = i;
                         $('btnActionMain').disabled = false;
@@ -2165,6 +1882,9 @@
             }
         }
 
+        /* =====================================================================
+           4. LOGIKA TRYBU SOLO
+           ===================================================================== */
         function startSoloGame() {
             state.mode = 'solo';
             state.deck = shuffle(getPackSongs(state.selectedPack));
@@ -2172,8 +1892,7 @@
             state.timeline = [{ ...first, artworkUrl: getPlaceholderArt(first.year) }];
             state.lives = 3;
             state.tokens = 2;
-            $('mpStrip').style.display = 'none';
-            $('tokenRow').style.display = 'grid';
+            $('mpRoundSummary').classList.remove('show');
             showScreen('screenGame');
             fetchTrackMedia(first).then(m => {
                 if (m && m.artworkUrl) {
@@ -2194,6 +1913,7 @@
             $('deckCover').style.display = 'none';
             $('hintBanner').classList.remove('show');
             $('revealBanner').className = 'reveal-banner';
+            $('mpRoundSummary').classList.remove('show');
             $('deckStatus').textContent = 'Ładowanie utworu...';
             $('btnActionMain').disabled = true;
             $('btnActionMain').textContent = 'Wybierz miejsce na osi czasu';
@@ -2223,7 +1943,7 @@
             $('deckStatus').textContent = 'Brak połączenia z audio — kliknij Wymień.';
         }
 
-        function confirmGuess() {
+        function confirmSoloGuess() {
             if (state.phase !== 'guessing' || state.selectedSlot === null || !state.currentSong) return;
             const s = state.currentSong;
             const idx = state.selectedSlot;
@@ -2258,26 +1978,270 @@
             $('btnActionMain').textContent = finished ? '🏁 ZOBACZ WYNIK' : '▶ NASTĘPNY UTWÓR';
         }
 
+        /* =====================================================================
+           5. PEŁNA LOGIKA MULTIPLAYER P2P („WSZYSCY NA RAZ”)
+           ===================================================================== */
+        function mpBroadcast(msg) {
+            state.conns.forEach(conn => {
+                if (conn && conn.open) {
+                    try { conn.send(msg); } catch (e) {}
+                }
+            });
+        }
+
+        function renderLobbyPlayers() {
+            const box = $('mpPlayersList');
+            box.innerHTML = '';
+            state.mpPlayers.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'lobby-player';
+                row.innerHTML = `<span>${p.isHost ? '👑' : '🎧'} ${escapeHtml(p.nick)}</span><span>Gotowy</span>`;
+                box.appendChild(row);
+            });
+        }
+
+        async function hostStartMpGame() {
+            if (!state.isHost) return;
+            state.mode = 'mp';
+            state.deck = shuffle(getPackSongs(state.selectedPack));
+            const first = state.deck.pop();
+            const firstMedia = await fetchTrackMedia(first);
+            const startCard = {
+                ...first,
+                artworkUrl: firstMedia?.artworkUrl || getPlaceholderArt(first.year)
+            };
+
+            state.mpRound = 1;
+            state.mpFinished = false;
+            state.mpPlayers.forEach(p => { p.score = 1; p.ready = false; p.lastHit = null; });
+            state.mpGuesses.clear();
+
+            const payload = {
+                type: 'MP_START',
+                goal: state.goal,
+                startCard,
+                players: state.mpPlayers
+            };
+            mpBroadcast(payload);
+            applyMpGameStart(payload);
+            await hostNextMpRound();
+        }
+
+        function applyMpGameStart(data) {
+            state.mode = 'mp';
+            state.goal = data.goal;
+            state.timeline = [data.startCard];
+            state.mpPlayers = data.players;
+            state.mpRound = 1;
+            state.mpFinished = false;
+            $('mpRoundSummary').classList.remove('show');
+            showScreen('screenGame');
+            updateHud();
+            renderTimeline();
+        }
+
+        async function hostNextMpRound() {
+            if (!state.isHost) return;
+            state.mpGuesses.clear();
+            state.mpPlayers.forEach(p => { p.ready = false; p.lastHit = null; });
+            $('deckStatus').textContent = 'Host losuje utwór dla wszystkich...';
+
+            for (let attempt = 0; attempt < 5 && state.deck.length > 0; attempt++) {
+                const cand = state.deck.pop();
+                const media = await fetchTrackMedia(cand);
+                if (media) {
+                    const msg = {
+                        type: 'MP_ROUND',
+                        round: state.mpRound,
+                        song: cand,
+                        media,
+                        players: state.mpPlayers
+                    };
+                    mpBroadcast(msg);
+                    applyMpNewRound(msg);
+                    return;
+                }
+            }
+            toast('Nie udało się pobrać utworu — spróbuj ponownie.');
+        }
+
+        function applyMpNewRound(msg) {
+            state.mpRound = msg.round;
+            state.currentSong = msg.song;
+            state.currentMedia = msg.media;
+            state.mpPlayers = msg.players;
+            state.selectedSlot = null;
+            state.phase = 'guessing';
+
+            audio.pause();
+            audio.src = msg.media.previewUrl;
+            $('audioProgress').disabled = false;
+            $('vinylDisc').style.display = 'flex';
+            $('vinylDisc').classList.remove('spinning');
+            $('deckCover').style.display = 'none';
+            $('revealBanner').className = 'reveal-banner';
+            $('mpRoundSummary').classList.remove('show');
+            $('deckStatus').textContent = `Runda ${msg.round} — kliknij winyl i zgadnij!`;
+            $('btnActionMain').disabled = true;
+            $('btnActionMain').textContent = 'Wybierz miejsce na osi czasu';
+
+            audio.play().then(() => {
+                $('vinylDisc').classList.add('spinning');
+                $('deckStatus').textContent = `Odtwarzanie (${msg.media.source})...`;
+            }).catch(() => {});
+
+            updateHud();
+            renderTimeline();
+        }
+
+        function submitMpGuess() {
+            if (state.phase !== 'guessing' || state.selectedSlot === null || !state.currentSong) return;
+            const s = state.currentSong;
+            const idx = state.selectedSlot;
+            const minY = idx === 0 ? -Infinity : state.timeline[idx - 1].year;
+            const maxY = idx === state.timeline.length ? Infinity : state.timeline[idx].year;
+            const ok = s.year >= minY && s.year <= maxY;
+
+            // Zablokuj wybór do końca rundy
+            state.phase = 'locked';
+            $('btnActionMain').disabled = true;
+            $('btnActionMain').textContent = '⏳ Czekam na pozostałych graczy...';
+            renderTimeline();
+
+            if (state.isHost) {
+                hostRegisterGuess(state.myPeerId, idx, ok);
+            } else if (state.hostConn && state.hostConn.open) {
+                state.hostConn.send({ type: 'MP_GUESS', slot: idx, ok });
+            }
+        }
+
+        function hostRegisterGuess(peerId, slot, ok) {
+            if (!state.isHost || state.mpGuesses.has(peerId)) return;
+            state.mpGuesses.set(peerId, { slot, ok });
+            const p = state.mpPlayers.find(x => x.id === peerId);
+            if (p) p.ready = true;
+
+            mpBroadcast({ type: 'MP_STATUS', players: state.mpPlayers });
+            renderMpStrip();
+
+            if (state.mpGuesses.size >= state.mpPlayers.length) {
+                const results = [];
+                state.mpPlayers.forEach(pl => {
+                    const g = state.mpGuesses.get(pl.id);
+                    const hit = !!(g && g.ok);
+                    pl.lastHit = hit;
+                    if (hit) pl.score += 1;
+                    results.push({ id: pl.id, nick: pl.nick, hit, score: pl.score });
+                });
+
+                const finished = state.mpPlayers.some(pl => pl.score >= state.goal) || state.deck.length === 0;
+                state.mpFinished = finished;
+
+                const revealMsg = {
+                    type: 'MP_REVEAL',
+                    song: state.currentSong,
+                    media: state.currentMedia,
+                    players: state.mpPlayers,
+                    results,
+                    finished
+                };
+                mpBroadcast(revealMsg);
+                applyMpReveal(revealMsg);
+            }
+        }
+
+        function applyMpReveal(msg) {
+            state.phase = 'reveal';
+            state.mpPlayers = msg.players;
+            state.mpFinished = msg.finished;
+            const s = msg.song;
+
+            // Sprawdź czy ja trafiłem i dodaj kartę na moją oś czasu
+            const myRes = msg.results.find(r => r.id === state.myPeerId);
+            const myHit = !!(myRes && myRes.hit);
+            if (myHit) {
+                const placed = { ...s, artworkUrl: msg.media?.artworkUrl || getPlaceholderArt(s.year) };
+                state.timeline.splice(state.selectedSlot ?? 0, 0, placed);
+                state.timeline.sort((a, b) => a.year - b.year);
+            }
+
+            $('vinylDisc').style.display = 'none';
+            $('deckCover').src = msg.media?.artworkUrl || getPlaceholderArt(s.year);
+            $('deckCover').style.display = 'block';
+            $('deckStatus').textContent = `${s.year} — ${s.title} (${s.artist})`;
+
+            const banner = $('revealBanner');
+            banner.className = `reveal-banner ${myHit ? 'hit' : 'miss'}`;
+            banner.textContent = myHit
+                ? `✅ TRAFIONE! Rok premiery: ${s.year}`
+                : `❌ PUDŁO! Prawdziwy rok to ${s.year}`;
+
+            // Podsumowanie rundy dla wszystkich graczy
+            const sum = $('mpRoundSummary');
+            sum.innerHTML = '<strong>Wyniki rundy:</strong>' + msg.results.map(r => `
+                <div class="mp-sum-row">
+                    <span>${r.hit ? '✅' : '❌'} ${escapeHtml(r.nick)}</span>
+                    <strong>${r.score}/${state.goal}</strong>
+                </div>
+            `).join('');
+            sum.classList.add('show');
+
+            updateHud();
+            renderTimeline();
+
+            if (msg.finished) {
+                $('btnActionMain').disabled = false;
+                $('btnActionMain').textContent = '🏁 ZOBACZ WYNIK';
+            } else if (state.isHost) {
+                $('btnActionMain').disabled = false;
+                $('btnActionMain').textContent = '▶ NASTĘPNA RUNDA';
+            } else {
+                $('btnActionMain').disabled = true;
+                $('btnActionMain').textContent = '⏳ Czekam na Hosta...';
+            }
+        }
+
         function showEndModal() {
             audio.pause();
-            const won = state.timeline.length >= state.goal;
-            $('endEmoji').textContent = won ? '🏆' : '💔';
-            $('endTitle').textContent = won ? 'Zwycięstwo!' : 'Koniec gry!';
-            $('endSubtitle').textContent = `Ułożyłeś ${state.timeline.length} z ${state.goal} kart na osi czasu.`;
-            const list = $('endCardsList');
-            list.innerHTML = '';
-            state.timeline.forEach(c => {
-                const row = document.createElement('div');
-                row.className = 'end-card-row';
-                row.style.borderLeftColor = getDecadeColor(c.year);
-                row.innerHTML = `<strong style="color:${getDecadeColor(c.year)};">${c.year}</strong><span>${escapeHtml(c.title)} — ${escapeHtml(c.artist)}</span>`;
-                list.appendChild(row);
-            });
+            if (state.mode === 'mp') {
+                const sorted = [...state.mpPlayers].sort((a, b) => b.score - a.score);
+                const winner = sorted[0];
+                $('endEmoji').textContent = '🏆';
+                $('endTitle').textContent = winner ? `Wygrywa ${winner.nick}!` : 'Koniec gry!';
+                $('endSubtitle').textContent = `Wyniki po rundzie ${state.mpRound}`;
+                const list = $('endCardsList');
+                list.innerHTML = sorted.map((p, i) => `
+                    <div class="end-card-row" style="border-left-color:${i === 0 ? '#fbbf24' : '#00f0ff'};justify-content:space-between;">
+                        <strong>${i + 1}. ${escapeHtml(p.nick)}</strong>
+                        <span>${p.score}/${state.goal} kart</span>
+                    </div>
+                `).join('') + '<div style="font-size:0.75rem;color:#9ca3c7;margin:10px 0 4px 0;font-weight:700;">Twoja oś czasu:</div>' +
+                state.timeline.map(c => `
+                    <div class="end-card-row" style="border-left-color:${getDecadeColor(c.year)};">
+                        <strong style="color:${getDecadeColor(c.year)};">${c.year}</strong>
+                        <span>${escapeHtml(c.title)} — ${escapeHtml(c.artist)}</span>
+                    </div>
+                `).join('');
+            } else {
+                const won = state.timeline.length >= state.goal;
+                $('endEmoji').textContent = won ? '🏆' : '💔';
+                $('endTitle').textContent = won ? 'Zwycięstwo!' : 'Koniec gry!';
+                $('endSubtitle').textContent = `Ułożyłeś ${state.timeline.length} z ${state.goal} kart na osi czasu.`;
+                const list = $('endCardsList');
+                list.innerHTML = '';
+                state.timeline.forEach(c => {
+                    const row = document.createElement('div');
+                    row.className = 'end-card-row';
+                    row.style.borderLeftColor = getDecadeColor(c.year);
+                    row.innerHTML = `<strong style="color:${getDecadeColor(c.year)};">${c.year}</strong><span>${escapeHtml(c.title)} — ${escapeHtml(c.artist)}</span>`;
+                    list.appendChild(row);
+                });
+            }
             $('modalEnd').classList.add('open');
         }
 
         /* =====================================================================
-           4. PODPIĘCIE ZDARZEŃ
+           6. ZDARZENIA INTERFEJSU
            ===================================================================== */
         $('btnSplashStart').onclick = () => {
             state.iosUnlocked = true;
@@ -2289,7 +2253,7 @@
         };
 
         $('btnGoSolo').onclick = () => { initPacksUI(); showScreen('screenSoloSetup'); };
-        $('btnGoMp').onclick = () => showScreen('screenMpSetup');
+        $('btnGoMp').onclick = () => { initPacksUI(); showScreen('screenMpSetup'); };
 
         document.querySelectorAll('[data-go]').forEach(btn => {
             btn.onclick = () => showScreen(btn.dataset.go);
@@ -2302,28 +2266,23 @@
             else bgMusic.pause();
         };
 
-        $('soloGoalRow').onclick = e => {
-            const btn = e.target.closest('.chip-btn');
-            if (!btn) return;
-            document.querySelectorAll('#soloGoalRow .chip-btn, #mpGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
-            const goal = btn.dataset.goal;
-            document.querySelectorAll(`#soloGoalRow .chip-btn[data-goal="${goal}"], #mpGoalRow .chip-btn[data-goal="${goal}"]`).forEach(b => b.classList.add('selected'));
-            state.goal = parseInt(goal, 10);
+        const bindGoalRow = rowId => {
+            $(rowId).onclick = e => {
+                const btn = e.target.closest('.chip-btn');
+                if (!btn) return;
+                document.querySelectorAll('#soloGoalRow .chip-btn, #mpGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
+                const goal = btn.dataset.goal;
+                document.querySelectorAll(`#soloGoalRow .chip-btn[data-goal="${goal}"], #mpGoalRow .chip-btn[data-goal="${goal}"]`).forEach(b => b.classList.add('selected'));
+                state.goal = parseInt(goal, 10);
+            };
         };
-
-        $('mpGoalRow').onclick = e => {
-            const btn = e.target.closest('.chip-btn');
-            if (!btn) return;
-            document.querySelectorAll('#soloGoalRow .chip-btn, #mpGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
-            const goal = btn.dataset.goal;
-            document.querySelectorAll(`#soloGoalRow .chip-btn[data-goal="${goal}"], #mpGoalRow .chip-btn[data-goal="${goal}"]`).forEach(b => b.classList.add('selected'));
-            state.goal = parseInt(goal, 10);
-        };
+        bindGoalRow('soloGoalRow');
+        bindGoalRow('mpGoalRow');
 
         $('btnStartSolo').onclick = startSoloGame;
 
         $('vinylClick').onclick = () => {
-            if (state.phase !== 'guessing' && state.phase !== 'reveal') return;
+            if (state.phase !== 'guessing' && state.phase !== 'locked' && state.phase !== 'reveal') return;
             if (audio.paused) {
                 audio.play().then(() => $('vinylDisc').classList.add('spinning')).catch(() => {});
             } else {
@@ -2348,7 +2307,7 @@
         audio.onended = () => $('vinylDisc').classList.remove('spinning');
 
         $('btnHintDecade').onclick = () => {
-            if (state.phase !== 'guessing' || state.tokens <= 0 || !state.currentSong) return;
+            if (state.mode !== 'solo' || state.phase !== 'guessing' || state.tokens <= 0 || !state.currentSong) return;
             state.tokens--;
             const dec = Math.floor(state.currentSong.year / 10) * 10;
             $('hintBanner').textContent = `💡 Podpowiedź: lata ${dec}–${dec + 9}`;
@@ -2357,16 +2316,26 @@
         };
 
         $('btnSwapSong').onclick = () => {
-            if (state.phase !== 'guessing' || state.tokens <= 0) return;
+            if (state.mode !== 'solo' || state.phase !== 'guessing' || state.tokens <= 0) return;
             state.tokens--;
             updateHud();
             loadSoloRound();
         };
 
         $('btnActionMain').onclick = () => {
-            if (state.phase === 'guessing') {
-                confirmGuess();
-            } else if (state.phase === 'reveal') {
+            if (state.mode === 'mp') {
+                if (state.phase === 'guessing') submitMpGuess();
+                else if (state.phase === 'reveal') {
+                    if (state.mpFinished) showEndModal();
+                    else if (state.isHost) {
+                        state.mpRound += 1;
+                        hostNextMpRound();
+                    }
+                }
+                return;
+            }
+            if (state.phase === 'guessing') confirmSoloGuess();
+            else if (state.phase === 'reveal') {
                 const finished = state.timeline.length >= state.goal || state.lives <= 0 || state.deck.length === 0;
                 if (finished) showEndModal();
                 else loadSoloRound();
@@ -2382,7 +2351,9 @@
         };
         $('btnEndAgain').onclick = () => {
             $('modalEnd').classList.remove('open');
-            startSoloGame();
+            if (state.mode === 'mp' && state.isHost) hostStartMpGame();
+            else if (state.mode === 'solo') startSoloGame();
+            else showScreen('screenMpSetup');
         };
         $('btnEndMenu').onclick = () => {
             $('modalEnd').classList.remove('open');
@@ -2392,37 +2363,52 @@
         $('btnHomeExit').onclick = () => toast('Możesz teraz zamknąć kartę przeglądarki.');
 
         function toggleFs() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.().catch(() => {});
-            } else {
-                document.exitFullscreen?.().catch(() => {});
-            }
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+            else document.exitFullscreen?.().catch(() => {});
         }
         $('btnHomeFullscreen').onclick = toggleFs;
         document.querySelectorAll('.btnFsToggle').forEach(b => b.onclick = toggleFs);
 
-        // Proste lobby P2P (PeerJS)
+        // --- LOBBY P2P PEERJS ---
         $('btnMpCreate').onclick = () => {
             const code = String(Math.floor(1000 + Math.random() * 9000));
             state.roomCode = code;
             state.isHost = true;
+            state.myNick = $('mpNick').value.trim() || 'Host';
+            state.myPeerId = 'host-' + code;
+            state.conns.clear();
+            state.mpPlayers = [{ id: state.myPeerId, nick: state.myNick, score: 1, ready: false, lastHit: null, isHost: true }];
+
             $('mpLobbyBox').style.display = 'block';
             $('mpRoomCode').textContent = code;
             $('mpHostSettings').style.display = 'block';
-            initPacksUI();
             $('btnMpStart').style.display = 'block';
             $('mpGuestWait').style.display = 'none';
-            const nick = $('mpNick').value.trim() || 'Host';
-            $('mpPlayersList').innerHTML = `<div class="lobby-player"><span>👑 ${escapeHtml(nick)}</span><span>Gotowy</span></div>`;
+            initPacksUI();
+            renderLobbyPlayers();
+
             try {
+                if (state.peer) state.peer.destroy();
                 state.peer = new Peer('hitster-pl-' + code);
                 state.peer.on('connection', conn => {
                     conn.on('data', data => {
-                        if (data?.type === 'JOIN') {
+                        if (!data) return;
+                        if (data.type === 'JOIN') {
+                            if (state.mpPlayers.length >= 6) return toast('Pokój pełny (max 6 graczy).');
                             state.conns.set(conn.peer, conn);
-                            $('mpPlayersList').innerHTML += `<div class="lobby-player"><span>🎧 ${escapeHtml(data.nick)}</span><span>W pokoju</span></div>`;
+                            state.mpPlayers.push({ id: conn.peer, nick: data.nick, score: 1, ready: false, lastHit: null, isHost: false });
+                            renderLobbyPlayers();
+                            mpBroadcast({ type: 'LOBBY_PLAYERS', players: state.mpPlayers });
                             toast(`${data.nick} dołączył!`);
+                        } else if (data.type === 'MP_GUESS') {
+                            hostRegisterGuess(conn.peer, data.slot, data.ok);
                         }
+                    });
+                    conn.on('close', () => {
+                        state.conns.delete(conn.peer);
+                        state.mpPlayers = state.mpPlayers.filter(p => p.id !== conn.peer);
+                        renderLobbyPlayers();
+                        mpBroadcast({ type: 'LOBBY_PLAYERS', players: state.mpPlayers });
                     });
                 });
             } catch (e) { toast('Błąd PeerJS'); }
@@ -2431,22 +2417,47 @@
         $('btnMpJoin').onclick = () => {
             const code = $('mpCodeInput').value.trim();
             if (!/^\d{4}$/.test(code)) return toast('Wpisz 4-cyfrowy kod pokoju.');
-            const nick = $('mpNick').value.trim() || 'Gracz';
+            state.roomCode = code;
+            state.isHost = false;
+            state.myNick = $('mpNick').value.trim() || 'Gracz';
+
             $('mpLobbyBox').style.display = 'block';
             $('mpRoomCode').textContent = code;
             $('mpHostSettings').style.display = 'none';
             $('btnMpStart').style.display = 'none';
             $('mpGuestWait').style.display = 'block';
+
             try {
+                if (state.peer) state.peer.destroy();
                 state.peer = new Peer();
-                state.peer.on('open', () => {
+                state.peer.on('open', id => {
+                    state.myPeerId = id;
                     state.hostConn = state.peer.connect('hitster-pl-' + code);
-                    state.hostConn.on('open', () => state.hostConn.send({ type: 'JOIN', nick }));
+                    state.hostConn.on('open', () => {
+                        state.hostConn.send({ type: 'JOIN', nick: state.myNick });
+                        toast(`Połączono z pokojem ${code}`);
+                    });
+                    state.hostConn.on('data', data => {
+                        if (!data) return;
+                        if (data.type === 'LOBBY_PLAYERS') {
+                            state.mpPlayers = data.players;
+                            renderLobbyPlayers();
+                        } else if (data.type === 'MP_START') {
+                            applyMpGameStart(data);
+                        } else if (data.type === 'MP_ROUND') {
+                            applyMpNewRound(data);
+                        } else if (data.type === 'MP_STATUS') {
+                            state.mpPlayers = data.players;
+                            renderMpStrip();
+                        } else if (data.type === 'MP_REVEAL') {
+                            applyMpReveal(data);
+                        }
+                    });
                 });
             } catch (e) { toast('Nie udało się połączyć.'); }
         };
 
-        $('btnMpStart').onclick = () => startSoloGame();
+        $('btnMpStart').onclick = hostStartMpGame;
     </script>
 </body>
 </html>
