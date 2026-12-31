@@ -434,7 +434,7 @@
 
         .deck-status {
             font-size: 0.82rem; font-weight: 800; color: var(--cyan);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            white-space: normal; line-height: 1.25; word-break: break-word;
             margin-bottom: 4px;
         }
 
@@ -1706,18 +1706,32 @@
 
         function isClean(t = '', a = '') {
             const c = `${t} ${a}`.toLowerCase();
-            return !['karaoke', 'tribute', 'instrumental', 'lullaby', 'ringtone'].some(w => c.includes(w));
+            return ![
+                'karaoke', 'tribute', 'instrumental', 'lullaby', 'ringtone',
+                'cover', '8-bit', 'synth', 'piano version', 'music box',
+                'style of', 'made famous', 'soundalike', 'acoustic cover',
+                'orchestra cover', 'vitamin string quartet'
+            ].some(w => c.includes(w));
         }
 
         function scoreMatch(song, t, a) {
-            if (!isClean(t, a)) return -100;
+            if (!isClean(t, a)) return -200;
             const st = norm(song.title), sa = norm(song.artist);
             const ct = norm(t), ca = norm(a);
             let sc = 0;
+
             if (ct === st) sc += 100;
             else if (ct.includes(st) || st.includes(ct)) sc += 60;
             else sc -= 40;
-            sa.split(' ').filter(x => x.length > 2).forEach(tok => { if (ca.includes(tok)) sc += 25; });
+
+            if (ca === sa) {
+                sc += 80;
+            } else {
+                const tokens = sa.split(' ').filter(x => x.length > 2);
+                let matched = 0;
+                tokens.forEach(tok => { if (ca.includes(tok)) { sc += 25; matched++; } });
+                if (tokens.length > 0 && matched === 0) sc -= 50;
+            }
             return sc;
         }
 
