@@ -851,6 +851,7 @@
             border-radius: 16px;
             background: rgba(16, 14, 36, 0.94);
             border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-left-width: 5px;
             box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
         }
 
@@ -993,32 +994,32 @@
 
         /* =====================================================================
            MODALE I POWIADOMIENIA TOAST
-           ===================================================================== */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 120;
-            background: rgba(4, 3, 12, 0.8);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .modal-backdrop.active {
+        .end-timeline-list {
+            max-height: 210px;
+            overflow-y: auto;
             display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            text-align: left;
         }
 
-        .modal-box {
-            width: 100%;
-            max-width: 360px;
-            background: rgba(18, 16, 38, 0.98);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 22px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        .end-timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 4px solid var(--gold);
+            font-size: 0.78rem;
+        }
+
+        .end-timeline-year {
+            font-weight: 900;
+            font-size: 0.92rem;
+            min-width: 40px;
         }
 
         .modal-box h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
@@ -2261,6 +2262,15 @@
             return `https://placehold.co/300x300/1c1938/00f0ff?text=${year}`;
         }
 
+        function getDecadeColor(year) {
+            if (year < 1980) return '#f59e0b'; // Lata 50.–70. (bursztyn/złoto)
+            if (year < 1990) return '#ff2e93'; // Lata 80. (neonowy róż)
+            if (year < 2000) return '#00f0ff'; // Lata 90. (cyjan)
+            if (year < 2010) return '#84cc16'; // Lata 2000 (limonka)
+            if (year < 2020) return '#a855f7'; // Lata 2010 (fiolet)
+            return '#fb7185';                  // Lata 2020+ (koralowy róż)
+        }
+
         function setVinylVisual(isSpinning, revealArtUrl = null) {
             const vm = $('vinylMini');
             const va = $('vinylRevealArt');
@@ -2473,12 +2483,14 @@
                 if (i < state.timeline.length) {
                     const c = state.timeline[i];
                     const artUrl = c.artworkUrl || getPlaceholderCover(c.year);
+                    const decColor = getDecadeColor(c.year);
                     const card = document.createElement('div');
                     card.className = 'v-card' + (c.id === highlightId ? ' just-added' : '');
+                    card.style.borderLeftColor = decColor;
                     card.innerHTML = `
                         <img class="v-cover" data-cover-id="${c.id}" src="${artUrl}" alt="${c.title}" onerror="this.src='${getPlaceholderCover(c.year)}'">
                         <div class="v-meta">
-                            <div class="v-year">${c.year}</div>
+                            <div class="v-year" style="color: ${decColor};">${c.year}</div>
                             <div class="v-title">${c.title}</div>
                             <div class="v-artist">${c.artist}</div>
                         </div>
@@ -2696,6 +2708,32 @@
                     lb.appendChild(r);
                 });
             }
+
+            if (state.timeline && state.timeline.length > 0) {
+                const heading = document.createElement('div');
+                heading.className = 'input-label';
+                heading.style.marginTop = '10px';
+                heading.textContent = `Twoje ułożone karty (${state.timeline.length})`;
+                lb.appendChild(heading);
+
+                const list = document.createElement('div');
+                list.className = 'end-timeline-list';
+                state.timeline.forEach(c => {
+                    const decColor = getDecadeColor(c.year);
+                    const item = document.createElement('div');
+                    item.className = 'end-timeline-item';
+                    item.style.borderLeftColor = decColor;
+                    item.innerHTML = `
+                        <span class="end-timeline-year" style="color: ${decColor};">${c.year}</span>
+                        <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            <strong>${c.title}</strong> — ${c.artist}
+                        </span>
+                    `;
+                    list.appendChild(item);
+                });
+                lb.appendChild(list);
+            }
+
             $('modalEnd').classList.add('active');
         }
 
