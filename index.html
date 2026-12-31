@@ -991,7 +991,25 @@
                     <div class="section-head" style="margin-top:0;"><span>Kod pokoju dla znajomych</span></div>
                     <div id="mpRoomCode" class="room-code-big">----</div>
                     <div id="mpPlayersList"></div>
-                    <button id="btnMpStart" class="btn-primary" style="display:none;margin-top:10px;">▶ Start gry sieciowej</button>
+
+                    <div id="mpHostSettings" style="display:none;margin-top:12px;">
+                        <div class="section-head">
+                            <span>Kategoria utworów (Host)</span>
+                            <span id="mpTotalCount" style="color: var(--cyan);"></span>
+                        </div>
+                        <div id="mpPackGrid" class="pack-grid"></div>
+
+                        <div class="section-head" style="margin-top:12px;">
+                            <span>Cel gry (liczba kart na osi)</span>
+                        </div>
+                        <div id="mpGoalRow" class="goal-row">
+                            <button class="chip-btn" data-goal="6"><strong>6 kart</strong><small>Szybka</small></button>
+                            <button class="chip-btn selected" data-goal="10"><strong>10 kart</strong><small>Klasyczna</small></button>
+                            <button class="chip-btn" data-goal="14"><strong>14 kart</strong><small>Maraton</small></button>
+                        </div>
+                    </div>
+
+                    <button id="btnMpStart" class="btn-primary" style="display:none;margin-top:12px;">▶ Start gry sieciowej</button>
                     <p id="mpGuestWait" style="display:none;text-align:center;font-size:0.82rem;color:#cbd5e1;margin-top:8px;">Czekanie na start przez Hosta...</p>
                 </div>
             </div>
@@ -2069,19 +2087,28 @@
            ===================================================================== */
         function initPacksUI() {
             $('soloTotalCount').textContent = `${SONG_DB.length} hitów`;
-            const grid = $('soloPackGrid');
-            grid.innerHTML = '';
-            PACKS.forEach(p => {
-                const count = getPackSongs(p.id).length;
-                const btn = document.createElement('button');
-                btn.className = 'pack-card' + (state.selectedPack === p.id ? ' selected' : '');
-                btn.innerHTML = `<strong>${p.label}</strong><small>${count} utworów • ${p.desc}</small>`;
-                btn.onclick = () => {
-                    state.selectedPack = p.id;
-                    initPacksUI();
-                };
-                grid.appendChild(btn);
-            });
+            const mpTotal = $('mpTotalCount');
+            if (mpTotal) mpTotal.textContent = `${SONG_DB.length} hitów`;
+
+            const renderGrid = (gridId) => {
+                const grid = $(gridId);
+                if (!grid) return;
+                grid.innerHTML = '';
+                PACKS.forEach(p => {
+                    const count = getPackSongs(p.id).length;
+                    const btn = document.createElement('button');
+                    btn.className = 'pack-card' + (state.selectedPack === p.id ? ' selected' : '');
+                    btn.innerHTML = `<strong>${p.label}</strong><small>${count} utworów • ${p.desc}</small>`;
+                    btn.onclick = () => {
+                        state.selectedPack = p.id;
+                        initPacksUI();
+                    };
+                    grid.appendChild(btn);
+                });
+            };
+
+            renderGrid('soloPackGrid');
+            renderGrid('mpPackGrid');
         }
 
         function updateHud() {
@@ -2278,9 +2305,19 @@
         $('soloGoalRow').onclick = e => {
             const btn = e.target.closest('.chip-btn');
             if (!btn) return;
-            document.querySelectorAll('#soloGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-            state.goal = parseInt(btn.dataset.goal, 10);
+            document.querySelectorAll('#soloGoalRow .chip-btn, #mpGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
+            const goal = btn.dataset.goal;
+            document.querySelectorAll(`#soloGoalRow .chip-btn[data-goal="${goal}"], #mpGoalRow .chip-btn[data-goal="${goal}"]`).forEach(b => b.classList.add('selected'));
+            state.goal = parseInt(goal, 10);
+        };
+
+        $('mpGoalRow').onclick = e => {
+            const btn = e.target.closest('.chip-btn');
+            if (!btn) return;
+            document.querySelectorAll('#soloGoalRow .chip-btn, #mpGoalRow .chip-btn').forEach(b => b.classList.remove('selected'));
+            const goal = btn.dataset.goal;
+            document.querySelectorAll(`#soloGoalRow .chip-btn[data-goal="${goal}"], #mpGoalRow .chip-btn[data-goal="${goal}"]`).forEach(b => b.classList.add('selected'));
+            state.goal = parseInt(goal, 10);
         };
 
         $('btnStartSolo').onclick = startSoloGame;
@@ -2371,6 +2408,8 @@
             state.isHost = true;
             $('mpLobbyBox').style.display = 'block';
             $('mpRoomCode').textContent = code;
+            $('mpHostSettings').style.display = 'block';
+            initPacksUI();
             $('btnMpStart').style.display = 'block';
             $('mpGuestWait').style.display = 'none';
             const nick = $('mpNick').value.trim() || 'Host';
@@ -2395,6 +2434,7 @@
             const nick = $('mpNick').value.trim() || 'Gracz';
             $('mpLobbyBox').style.display = 'block';
             $('mpRoomCode').textContent = code;
+            $('mpHostSettings').style.display = 'none';
             $('btnMpStart').style.display = 'none';
             $('mpGuestWait').style.display = 'block';
             try {
