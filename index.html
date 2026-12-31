@@ -9,9 +9,7 @@
     <meta name="theme-color" content="#090814">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
-   
-
-    <title>HITSTER</title>
+    <title>HITSTER — Solo & Sieciowy P2P (2–6 graczy)</title>
 
     <!-- Font Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -998,6 +996,34 @@
 
         /* =====================================================================
            MODALE I POWIADOMIENIA TOAST
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 150;
+            background: rgba(6, 5, 16, 0.82);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(16, 14, 36, 0.98);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+        }
+
         .end-timeline-list {
             max-height: 210px;
             overflow-y: auto;
