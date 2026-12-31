@@ -587,64 +587,7 @@
            ===================================================================== */
         .game-hud {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 6px;
-            flex-shrink: 0;
-        }
-
-        .hud-pills {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .hud-pill {
-            padding: 5px 9px;
-            border-radius: 999px;
-            background: rgba(10, 9, 24, 0.86);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            font-size: 0.74rem;
-            font-weight: 800;
-        }
-
-        .hud-pill.cyan { color: var(--cyan); border-color: rgba(0, 240, 255, 0.45); }
-        .hud-pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.45); }
-
-        /* Pasek graczy w trybie Multiplayer */
-        .mp-players-strip {
-            display: none;
-            gap: 6px;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            flex-shrink: 0;
-        }
-
-        .mp-players-strip.visible {
-            display: flex;
-        }
-
-        .mp-score {
-            flex-shrink: 0;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: rgba(10, 9, 24, 0.86);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            font-size: 0.72rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .mp-score.ready {
-            border-color: var(--green);
-            color: #bbf7d0;
-        }
-
-        /* Kompaktowy odtwarzacz audio */
+        /* Kompaktowy odtwarzacz audio z winylem i okładką */
         .audio-deck {
             background: rgba(12, 10, 28, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.16);
@@ -661,13 +604,70 @@
             gap: 10px;
         }
 
+        .vinyl-box {
+            position: relative;
+            width: 58px;
+            height: 58px;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vinyl-mini {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at center, #090814 0 11%, transparent 11.5%),
+                radial-gradient(circle at center, var(--pink) 0 28%, #1e1b38 28.5% 31%, transparent 31.5%),
+                repeating-radial-gradient(circle at center, #141320 0px, #141320 2.5px, #242138 3.5px, #141320 4.5px);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 46, 147, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinVinylMini 4s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .vinyl-mini.spinning {
+            animation-play-state: running;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), 0 0 18px rgba(0, 240, 255, 0.45);
+        }
+
+        .vinyl-mini::after {
+            content: "♪";
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        @keyframes spinVinylMini {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl-reveal-art {
+            position: absolute;
+            inset: 0;
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+            display: none;
+        }
+
         .btn-play-circle {
-            width: 46px;
-            height: 46px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--cyan), #3b82f6);
             color: #090814;
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 900;
             flex-shrink: 0;
             display: flex;
@@ -793,11 +793,91 @@
         .v-card {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 9px 11px;
+            gap: 12px;
+            min-height: 112px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(16, 14, 36, 0.94);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .v-card.just-added {
+            border-color: var(--green);
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.48);
+        }
+
+        .v-cover {
+            width: 82px;
+            height: 82px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .v-year {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .v-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .v-title {
+            font-size: 0.94rem;
+            font-weight: 800;
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .v-artist {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Karta wyniku rundy (Reveal) */
+        .reveal-card {
+            display: none;
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(12, 10, 28, 0.96);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .reveal-card.visible { display: block; }
+        .reveal-card.hit { border-color: var(--green); }
+        .reveal-card.miss { border-color: var(--red); }
+
+        .reveal-art-large {
+            width: 86px;
+            height: 86px;
             border-radius: 14px;
-            background: rgba(16, 14, 36, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            object-fit: cover;
+            margin: 0 auto 8px auto;
+            display: block;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
         }
 
         .v-card.just-added {
@@ -1108,6 +1188,10 @@
 
                 <div class="audio-deck">
                     <div class="deck-top">
+                        <div class="vinyl-box" id="vinylToggleArea" title="Odtwórz / Pauza">
+                            <div id="vinylMini" class="vinyl-mini"></div>
+                            <img id="vinylRevealArt" class="vinyl-reveal-art" alt="Okładka">
+                        </div>
                         <button id="btnPlay" class="btn-play-circle" disabled>▶</button>
                         <div class="deck-info">
                             <div id="deckStatus" class="deck-status">Ładowanie próbki audio...</div>
@@ -1132,6 +1216,7 @@
 
                 <!-- Karta odkrycia po rundzie -->
                 <div id="revealCard" class="reveal-card">
+                    <img id="revealArtLarge" class="reveal-art-large" alt="Okładka utworu">
                     <div id="revealYearBadge" class="reveal-year-badge">----</div>
                     <div id="revealSongTitle" style="font-size: 0.96rem; font-weight: 800;"></div>
                     <div id="revealSongArtist" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;"></div>
@@ -1479,7 +1564,256 @@
             ["KOCHASZ?", "Sobel", 2025, "pl", ["pl_rap", "party"], "Sobel francis Deemz Kochasz"],
             ["KAMIKAZE", "Mata & Skolim", 2025, "pl", ["pl_rap", "party"], "Mata Skolim Kamikaze"],
             ["Nareszcie", "Męskie Granie Orkiestra 2026", 2026, "pl", ["rock"], "Meskie Granie Orkiestra Nareszcie"],
-            ["fantazje", "MIÜ, Pezet & Bedoes 2115", 2026, "pl", ["pl_rap"], "MIU Pezet Bedoes 2115 fantazje"]
+            ["fantazje", "MIÜ, Pezet & Bedoes 2115", 2026, "pl", ["pl_rap"], "MIU Pezet Bedoes 2115 fantazje"],
+
+            // --- ROZSZERZENIE BAZY DO 500+ HITÓW (KAŻDA KATEGORIA 150+) ---
+            ["I Want to Hold Your Hand", "The Beatles", 1963, "world", ["rock"]],
+            ["Help!", "The Beatles", 1965, "world", ["rock"]],
+            ["California Dreamin'", "The Mamas & The Papas", 1965, "world", ["rock"]],
+            ["Fortunate Son", "Creedence Clearwater Revival", 1969, "world", ["rock"]],
+            ["Have You Ever Seen the Rain", "Creedence Clearwater Revival", 1970, "world", ["rock"]],
+            ["Ain't No Sunshine", "Bill Withers", 1971, "world", []],
+            ["Sweet Emotion", "Aerosmith", 1975, "world", ["rock"]],
+            ["Killer Queen", "Queen", 1974, "world", ["rock"]],
+            ["Heart of Glass", "Blondie", 1979, "world", ["party"]],
+            ["September", "Earth, Wind & Fire", 1978, "world", ["party"]],
+            ["Le Freak", "Chic", 1978, "world", ["party"]],
+            ["Mamma Mia", "ABBA", 1975, "world", ["party"]],
+            ["Fernando", "ABBA", 1976, "world", []],
+            ["More Than a Feeling", "Boston", 1976, "world", ["rock"]],
+            ["Carry On Wayward Son", "Kansas", 1976, "world", ["rock"]],
+            ["Free Bird", "Lynyrd Skynyrd", 1973, "world", ["rock"]],
+            ["Black Dog", "Led Zeppelin", 1971, "world", ["rock"]],
+            ["T.N.T.", "AC/DC", 1975, "world", ["rock"]],
+            ["Walk This Way", "Aerosmith", 1975, "world", ["rock"]],
+            ["Crazy Train", "Ozzy Osbourne", 1980, "world", ["rock"]],
+            ["You Shook Me All Night Long", "AC/DC", 1980, "world", ["rock"]],
+            ["Start Me Up", "The Rolling Stones", 1981, "world", ["rock"]],
+            ["Should I Stay or Should I Go", "The Clash", 1982, "world", ["rock"]],
+            ["Rosanna", "Toto", 1982, "world", ["rock"]],
+            ["Down Under", "Men at Work", 1981, "world", ["rock", "party"]],
+            ["Physical", "Olivia Newton-John", 1981, "world", ["party"]],
+            ["Flashdance... What a Feeling", "Irene Cara", 1983, "world", ["party"]],
+            ["Maniac", "Michael Sembello", 1983, "world", ["party"]],
+            ["Footloose", "Kenny Loggins", 1984, "world", ["party"]],
+            ["Summer of '69", "Bryan Adams", 1984, "world", ["rock"]],
+            ["Time After Time", "Cyndi Lauper", 1983, "world", []],
+            ["Self Control", "Laura Branigan", 1984, "world", ["party"]],
+            ["Ghostbusters", "Ray Parker Jr.", 1984, "world", ["party"]],
+            ["The Power of Love", "Huey Lewis & The News", 1985, "world", ["rock"]],
+            ["Running Up That Hill", "Kate Bush", 1985, "world", []],
+            ["Walk This Way", "Run-DMC & Aerosmith", 1986, "world", ["rock", "party"]],
+            ["You Give Love a Bad Name", "Bon Jovi", 1986, "world", ["rock"]],
+            ["True Colors", "Cyndi Lauper", 1986, "world", []],
+            ["Faith", "George Michael", 1987, "world", ["party"]],
+            ["Alone", "Heart", 1987, "world", ["rock"]],
+            ["Welcome to the Jungle", "Guns N' Roses", 1987, "world", ["rock"]],
+            ["Paradise City", "Guns N' Roses", 1987, "world", ["rock"]],
+            ["Need You Tonight", "INXS", 1987, "world", ["rock"]],
+            ["Heaven Is a Place on Earth", "Belinda Carlisle", 1987, "world", ["party"]],
+            ["Bette Davis Eyes", "Kim Carnes", 1981, "world", []],
+            ["I Want to Know What Love Is", "Foreigner", 1984, "world", ["rock"]],
+            ["Material Girl", "Madonna", 1984, "world", ["party"]],
+            ["Papa Don't Preach", "Madonna", 1986, "world", ["party"]],
+            ["Smooth Operator", "Sade", 1984, "world", []],
+            ["Sledgehammer", "Peter Gabriel", 1986, "world", ["rock"]],
+            ["Kokomo", "The Beach Boys", 1988, "world", ["party"]],
+            ["Poison", "Alice Cooper", 1989, "world", ["rock"]],
+            ["Personal Jesus", "Depeche Mode", 1989, "world", ["rock"]],
+            ["We Didn't Start the Fire", "Billy Joel", 1989, "world", ["rock"]],
+            ["Black Velvet", "Alannah Myles", 1989, "world", ["rock"]],
+            ["Groove Is in the Heart", "Deee-Lite", 1990, "world", ["party"]],
+            ["Pump Up the Jam", "Technotronic", 1989, "world", ["party"]],
+            ["More Than Words", "Extreme", 1990, "world", ["rock"]],
+            ["Come as You Are", "Nirvana", 1991, "world", ["rock"]],
+            ["Alive", "Pearl Jam", 1991, "world", ["rock"]],
+            ["Under the Bridge", "Red Hot Chili Peppers", 1991, "world", ["rock"]],
+            ["November Rain", "Guns N' Roses", 1991, "world", ["rock"]],
+            ["One", "U2", 1991, "world", ["rock"]],
+            ["Killing in the Name", "Rage Against the Machine", 1992, "world", ["rock"]],
+            ["Ordinary World", "Duran Duran", 1992, "world", ["rock"]],
+            ["The Sign", "Ace of Base", 1993, "world", ["party"]],
+            ["Dreams", "Gabrielle", 1993, "world", ["party"]],
+            ["Baby Don't Hurt Me", "Haddaway", 1993, "world", ["party"]],
+            ["Runaway Train", "Soul Asylum", 1993, "world", ["rock"]],
+            ["Black Hole Sun", "Soundgarden", 1994, "world", ["rock"]],
+            ["Self Esteem", "The Offspring", 1994, "world", ["rock"]],
+            ["Always", "Bon Jovi", 1994, "world", ["rock"]],
+            ["Waterfalls", "TLC", 1994, "world", []],
+            ["Boombastic", "Shaggy", 1995, "world", ["party"]],
+            ["Shy Guy", "Diana King", 1995, "world", ["party"]],
+            ["Don't Look Back in Anger", "Oasis", 1995, "world", ["rock"]],
+            ["Firestarter", "The Prodigy", 1996, "world", ["rock", "party"]],
+            ["Breathe", "The Prodigy", 1996, "world", ["rock", "party"]],
+            ["Tubthumping", "Chumbawamba", 1997, "world", ["rock", "party"]],
+            ["Around the World", "Daft Punk", 1997, "world", ["party"]],
+            ["Angels", "Robbie Williams", 1997, "world", ["rock"]],
+            ["My Favourite Game", "The Cardigans", 1998, "world", ["rock"]],
+            ["Pretty Fly (For a White Guy)", "The Offspring", 1998, "world", ["rock", "party"]],
+            ["Praise You", "Fatboy Slim", 1998, "world", ["party"]],
+            ["Smooth", "Santana & Rob Thomas", 1999, "world", ["rock"]],
+            ["Scar Tissue", "Red Hot Chili Peppers", 1999, "world", ["rock"]],
+            ["Bye Bye Bye", "NSYNC", 2000, "world", ["party"]],
+            ["Kryptonite", "3 Doors Down", 2000, "world", ["rock"]],
+            ["Music", "Madonna", 2000, "world", ["party"]],
+            ["Ms. Jackson", "OutKast", 2000, "world", []],
+            ["Stan", "Eminem", 2000, "world", []],
+            ["Get the Party Started", "P!nk", 2001, "world", ["party"]],
+            ["Fallin'", "Alicia Keys", 2001, "world", []],
+            ["Sk8er Boi", "Avril Lavigne", 2002, "world", ["rock"]],
+            ["By the Way", "Red Hot Chili Peppers", 2002, "world", ["rock"]],
+            ["The Scientist", "Coldplay", 2002, "world", ["rock"]],
+            ["Beautiful", "Christina Aguilera", 2002, "world", []],
+            ["Without Me", "Eminem", 2002, "world", ["party"]],
+            ["Where Is the Love?", "Black Eyed Peas", 2003, "world", ["party"]],
+            ["White Flag", "Dido", 2003, "world", []],
+            ["Since U Been Gone", "Kelly Clarkson", 2004, "world", ["rock", "party"]],
+            ["Take Me Out", "Franz Ferdinand", 2004, "world", ["rock"]],
+            ["Vertigo", "U2", 2004, "world", ["rock"]],
+            ["My Boo", "Usher & Alicia Keys", 2004, "world", []],
+            ["Gold Digger", "Kanye West", 2005, "world", ["party"]],
+            ["Fix You", "Coldplay", 2005, "world", ["rock"]],
+            ["Chasing Cars", "Snow Patrol", 2006, "world", ["rock"]],
+            ["Dani California", "Red Hot Chili Peppers", 2006, "world", ["rock"]],
+            ["Back to Black", "Amy Winehouse", 2006, "world", []],
+            ["The Way I Are", "Timbaland", 2007, "world", ["party"]],
+            ["Bleed It Out", "Linkin Park", 2007, "world", ["rock"]],
+            ["Low", "Flo Rida", 2007, "world", ["party"]],
+            ["Use Somebody", "Kings of Leon", 2008, "world", ["rock"]],
+            ["Sex on Fire", "Kings of Leon", 2008, "world", ["rock"]],
+            ["Infinity 2008", "Guru Josh Project", 2008, "world", ["party"]],
+            ["Right Round", "Flo Rida", 2009, "world", ["party"]],
+            ["Boom Boom Pow", "Black Eyed Peas", 2009, "world", ["party"]],
+            ["Empire State of Mind", "Jay-Z & Alicia Keys", 2009, "world", []],
+            ["Pumped Up Kicks", "Foster the People", 2010, "world", ["rock"]],
+            ["Just the Way You Are", "Bruno Mars", 2010, "world", []],
+            ["Dynamite", "Taio Cruz", 2010, "world", ["party"]],
+            ["Party Rock Anthem", "LMFAO", 2011, "world", ["party"]],
+            ["Set Fire to the Rain", "Adele", 2011, "world", []],
+            ["Paradise", "Coldplay", 2011, "world", ["rock"]],
+            ["Locked Out of Heaven", "Bruno Mars", 2012, "world", ["rock", "party"]],
+            ["Skyfall", "Adele", 2012, "world", []],
+            ["Can't Hold Us", "Macklemore & Ryan Lewis", 2012, "world", ["party"]],
+            ["Pompeii", "Bastille", 2013, "world", ["rock"]],
+            ["Timber", "Pitbull & Kesha", 2013, "world", ["party"]],
+            ["Riptide", "Vance Joy", 2013, "world", ["rock"]],
+            ["All of Me", "John Legend", 2013, "world", []],
+            ["Thinking Out Loud", "Ed Sheeran", 2014, "world", []],
+            ["Stolen Dance", "Milky Chance", 2013, "world", ["rock"]],
+            ["Blank Space", "Taylor Swift", 2014, "world", ["party"]],
+            ["Cheerleader", "OMI", 2014, "world", ["party"]],
+            ["Sugar", "Maroon 5", 2014, "world", ["party"]],
+            ["Sorry", "Justin Bieber", 2015, "world", ["party"]],
+            ["Love Yourself", "Justin Bieber", 2015, "world", []],
+            ["Faded", "Alan Walker", 2015, "world", ["party"]],
+            ["Can't Stop the Feeling!", "Justin Timberlake", 2016, "world", ["party"]],
+            ["Rockabye", "Clean Bandit", 2016, "world", ["party"]],
+            ["Don't Let Me Down", "The Chainsmokers", 2016, "world", ["party"]],
+            ["Thunder", "Imagine Dragons", 2017, "world", ["rock"]],
+            ["Feel It Still", "Portugal. The Man", 2017, "world", ["rock", "party"]],
+            ["Attention", "Charlie Puth", 2017, "world", ["party"]],
+            ["Don't Start Now", "Dua Lipa", 2019, "world", ["party"]],
+            ["Circles", "Post Malone", 2019, "world", ["rock"]],
+            ["Save Your Tears", "The Weeknd", 2020, "world", ["party"]],
+            ["Industry Baby", "Lil Nas X", 2021, "world", ["party"]],
+            ["Shivers", "Ed Sheeran", 2021, "world", ["party"]],
+            ["Calm Down", "Rema & Selena Gomez", 2022, "world", ["party"]],
+            ["Vampire", "Olivia Rodrigo", 2023, "world", ["rock"]],
+            ["Good Luck, Babe!", "Chappell Roan", 2024, "world", ["party"]],
+
+            // --- POLSKIE ROZSZERZENIE (DO 150+ UTWORÓW PL) ---
+            ["Czerwone korale", "Brathanki", 2000, "pl", ["party"]],
+            ["Gdzie ten, który powie mi", "Brathanki", 2000, "pl", ["party"]],
+            ["Czarny chleb i czarna kawa", "Strachy na Lachy", 2007, "pl", ["rock"]],
+            ["Dzień dobry, kocham Cię", "Strachy na Lachy", 2005, "pl", ["rock"]],
+            ["Piła tango", "Strachy na Lachy", 2005, "pl", ["rock"]],
+            ["Niezapomniane chwile", "Piersi", 2013, "pl", ["rock", "party"]],
+            ["Bałkanica", "Piersi", 2013, "pl", ["rock", "party"]],
+            ["Zostańmy razem", "IRA", 1995, "pl", ["rock"]],
+            ["Nadzieja", "IRA", 1993, "pl", ["rock"]],
+            ["Mój dom", "IRA", 1991, "pl", ["rock"]],
+            ["Szczęśliwej drogi już czas", "Vox", 1983, "pl", []],
+            ["Bananowy song", "Vox", 1980, "pl", ["party"]],
+            ["Ciągle pada", "Czerwone Gitary", 1974, "pl", ["rock"]],
+            ["Dozwolone do lat 18", "Czerwone Gitary", 1969, "pl", ["rock"]],
+            ["Niebo z moich stron", "Czerwone Gitary", 1968, "pl", ["rock"]],
+            ["Anna Maria", "Czerwone Gitary", 1968, "pl", ["rock"]],
+            ["Wiosna", "Skaldowie", 1970, "pl", ["rock"]],
+            ["Prześliczna wiolonczelistka", "Skaldowie", 1969, "pl", ["rock"]],
+            ["Wszystko mi mówi, że mnie ktoś pokochał", "Skaldowie", 1968, "pl", ["rock"]],
+            ["Bądź gotowy dziś do drogi", "Halina Frąckowiak", 1981, "pl", []],
+            ["Papierowy księżyc", "Halina Frąckowiak", 1987, "pl", []],
+            ["Dmuchawce, latawce, wiatr", "Urszula", 1983, "pl", ["rock"]],
+            ["Konik na biegunach", "Urszula", 1996, "pl", ["rock", "party"]],
+            ["Na sen", "Urszula", 1996, "pl", ["rock"]],
+            ["Rysa na szkle", "Urszula", 1998, "pl", ["rock"]],
+            ["Aleja gwiazd", "Zdzisława Sośnicka", 1987, "pl", ["party"]],
+            ["Jezioro szczęścia", "Bajm", 1983, "pl", ["rock"]],
+            ["Józek, nie daruję Ci tej nocy", "Bajm", 1982, "pl", ["rock"]],
+            ["Płynie w nas gorąca krew", "Bajm", 1984, "pl", ["rock"]],
+            ["Ta sama chwila", "Bajm", 1998, "pl", ["rock"]],
+            ["Szklanka wody", "Bajm", 2000, "pl", ["rock"]],
+            ["Marek i Wacek", "Lady Pank", 1984, "pl", ["rock"]],
+            ["Tańcz głupia, tańcz", "Lady Pank", 1983, "pl", ["rock"]],
+            ["Vademecum skauta", "Lady Pank", 1984, "pl", ["rock"]],
+            ["Zamki na piasku", "Lady Pank", 1983, "pl", ["rock"]],
+            ["Sztuka latania", "Lady Pank", 1985, "pl", ["rock"]],
+            ["Stacja Warszawa", "Lady Pank", 2004, "pl", ["rock"]],
+            ["O! Ela", "Chłopcy z Placu Broni", 1990, "pl", ["rock"]],
+            ["Kiedy powiem sobie dość", "O.N.A.", 1996, "pl", ["rock"]],
+            ["Drzwi", "O.N.A.", 1995, "pl", ["rock"]],
+            ["Niekochana", "O.N.A.", 1999, "pl", ["rock"]],
+            ["Znalazłam", "O.N.A.", 1995, "pl", ["rock"]],
+            ["Winna", "Agnieszka Chylińska", 2009, "pl", ["rock"]],
+            ["Nie mogę Cię zapomnieć", "Agnieszka Chylińska", 2009, "pl", ["party"]],
+            ["Królowa łez", "Agnieszka Chylińska", 2016, "pl", ["rock"]],
+            ["Kiedyś Cię znajdę", "Reni Jusis", 2003, "pl", ["party"]],
+            ["Zakręcona", "Reni Jusis", 1998, "pl", ["party"]],
+            ["Szał", "Edyta Bartosiewicz", 1995, "pl", ["rock"]],
+            ["Sen", "Edyta Bartosiewicz", 1994, "pl", ["rock"]],
+            ["Ostatni", "Edyta Bartosiewicz", 1995, "pl", ["rock"]],
+            ["Skłamałam", "Edyta Bartosiewicz", 1997, "pl", ["rock"]],
+            ["To nie ja!", "Edyta Górniak", 1994, "pl", []],
+            ["Dumka na dwa serca", "Edyta Górniak & Mietek Szcześniak", 1999, "pl", []],
+            ["Biały krzyż", "Czerwone Gitary", 1969, "pl", ["rock"]],
+            ["Białe łabędzie", "T.Love", 1994, "pl", ["rock"]],
+            ["King", "T.Love", 1992, "pl", ["rock"]],
+            ["Warszawa", "T.Love", 1990, "pl", ["rock"]],
+            ["Chłopaki nie płaczą", "T.Love", 1997, "pl", ["rock"]],
+            ["I Love You", "T.Love", 1994, "pl", ["rock"]],
+            ["Nie, nie, nie", "T.Love", 2001, "pl", ["rock"]],
+            ["Czerwony jak cegła", "Dżem", 1985, "pl", ["rock"]],
+            ["List do M.", "Dżem", 1991, "pl", ["rock"]],
+            ["Sen o Victorii", "Dżem", 1991, "pl", ["rock"]],
+            ["Naiwne pytania", "Dżem", 1990, "pl", ["rock"]],
+            ["Do kołyski", "Dżem", 2004, "pl", ["rock"]],
+            ["Partyzant", "Dżem", 2010, "pl", ["rock"]],
+            ["Czarny blues o czwartej nad ranem", "Stare Dobre Małżeństwo", 1992, "pl", []],
+            ["Z nim będziesz szczęśliwsza", "Stare Dobre Małżeństwo", 1992, "pl", []],
+            ["Wszystko czego dziś chcę", "Izabela Trojanowska", 1980, "pl", ["rock", "party"]],
+            ["Tyle samo prawd ile kłamstw", "Izabela Trojanowska", 1980, "pl", ["rock"]],
+            ["Jaskółka uwięziona", "Stan Borys", 1973, "pl", ["rock"]],
+            ["Cień wielkiej góry", "Budka Suflera", 1975, "pl", ["rock"]],
+            ["Za ostatni grosz", "Budka Suflera", 1982, "pl", ["rock"]],
+            ["Nie wierz nigdy kobiecie", "Budka Suflera", 1981, "pl", ["rock"]],
+            ["Martwe morze", "Budka Suflera", 1996, "pl", ["rock"]],
+            ["Piąty bieg", "Budka Suflera", 1998, "pl", ["rock"]],
+            ["Sen o dolinie", "Budka Suflera", 1974, "pl", ["rock"]],
+            ["Cisza", "Grzegorz Turnau", 1993, "pl", []],
+            ["Bracka", "Grzegorz Turnau", 1995, "pl", []],
+            ["Naprawdę nie dzieje się nic", "Grzegorz Turnau", 1991, "pl", []],
+            ["Aicha", "Magma", 1997, "pl", ["party"]],
+            ["Cicha woda", "Maleńczuk & Psychodancing", 2011, "pl", ["party"]],
+            ["Ostatnia nocka", "Maleńczuk & Psychodancing", 2011, "pl", ["party"]],
+            ["Synu", "Maleńczuk & Psychodancing", 2011, "pl", ["rock"]],
+            ["Gdzie są przyjaciele moi", "Maleńczuk", 2007, "pl", ["rock"]],
+            ["Pocałuj noc", "Varius Manx", 1995, "pl", []],
+            ["Maj", "Varius Manx", 1995, "pl", []],
+            ["Ruchome piaski", "Varius Manx", 1996, "pl", []],
+            ["Kiedy mnie już nie będzie", "Varius Manx", 1997, "pl", []],
+            ["Wracam do domu", "Justyna Steczkowska", 1996, "pl", []],
+            ["Dziewczyna Szamana", "Justyna Steczkowska", 1996, "pl", []],
+            ["Oko za oko", "Justyna Steczkowska", 1996, "pl", []]
         ];
 
         const SONG_DB = RAW_SONGS.map((item, idx) => ({
@@ -1664,7 +1998,10 @@
             const valid = list.filter(x => x.previewUrl && scoreMatch(song, x.trackName, x.artistName) >= 40);
             if (!valid.length) return null;
             valid.sort((a, b) => scoreMatch(song, b.trackName, b.artistName) - scoreMatch(song, a.trackName, a.artistName));
-            return { previewUrl: valid[0].previewUrl, source: 'iTunes' };
+            const art = valid[0].artworkUrl100
+                ? valid[0].artworkUrl100.replace('100x100bb', '300x300bb')
+                : `https://placehold.co/300x300/1c1938/00f0ff?text=${song.year}`;
+            return { previewUrl: valid[0].previewUrl, artworkUrl: art, source: 'iTunes' };
         }
 
         async function fetchDeezer(song) {
@@ -1673,84 +2010,26 @@
                 const data = await jsonp(`https://api.deezer.com/search?q=${q}&limit=6&output=jsonp`);
                 const list = (data?.data || []).filter(x => x.preview && scoreMatch(song, x.title, x.artist?.name) >= 20);
                 if (!list.length) return null;
-                return { previewUrl: list[0].preview, source: 'Deezer' };
+                const art = list[0].album?.cover_medium || list[0].album?.cover_big || `https://placehold.co/300x300/1c1938/00f0ff?text=${song.year}`;
+                return { previewUrl: list[0].preview, artworkUrl: art, source: 'Deezer' };
             } catch (e) { return null; }
         }
 
-        async function fetchTrackMedia(song) {
-            const it = await fetchItunes(song);
-            if (it) return it;
-            return await fetchDeezer(song);
+        function getPlaceholderCover(year) {
+            return `https://placehold.co/300x300/1c1938/00f0ff?text=${year}`;
         }
 
-        /* =====================================================================
-           4. RENDEROWANIE MENU, KATEGORII I OSI CZASU
-           ===================================================================== */
-        function initPacksUI() {
-            $('soloTotalCount').textContent = `${SONG_DB.length} HITÓW`;
-            const grid = $('soloPackGrid');
-            const sel = $('mpPackSelect');
-            grid.innerHTML = '';
-            sel.innerHTML = '';
-
-            PACKS.forEach(p => {
-                const count = getSongsForPack(p.id).length;
-                const btn = document.createElement('button');
-                btn.className = 'pack-card' + (p.id === state.selectedPack ? ' selected' : '');
-                btn.innerHTML = `<strong>${p.label}</strong><small>${count} utworów • ${p.sub}</small>`;
-                btn.onclick = () => {
-                    state.selectedPack = p.id;
-                    grid.querySelectorAll('.pack-card').forEach(b => b.classList.remove('selected'));
-                    btn.classList.add('selected');
-                };
-                grid.appendChild(btn);
-
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = `${p.label} (${count} utworów)`;
-                sel.appendChild(opt);
-            });
-        }
-
-        function getRangeLabel(idx) {
-            const len = state.timeline.length;
-            if (idx === 0) return `< ${state.timeline[0].year}`;
-            if (idx === len) return `> ${state.timeline[len - 1].year}`;
-            return `${state.timeline[idx - 1].year} – ${state.timeline[idx].year}`;
-        }
-
-        function renderTimeline(highlightId = null) {
-            const cont = $('timelineVertical');
-            cont.innerHTML = '';
-            const canClick = state.phase === 'guessing';
-
-            for (let i = 0; i <= state.timeline.length; i++) {
-                const slot = document.createElement('button');
-                slot.className = 'v-slot' + (state.selectedSlot === i && canClick ? ' selected' : '');
-                slot.disabled = !canClick;
-                const rText = getRangeLabel(i);
-                slot.textContent = state.selectedSlot === i ? `✓ WYBRANO: ${rText}` : `+ WSTAW TUTAJ (${rText})`;
-                slot.onclick = () => {
-                    state.selectedSlot = i;
-                    $('btnConfirmSlot').disabled = false;
-                    $('btnConfirmSlot').textContent = `✓ ZATWIERDŹ (${rText})`;
-                    renderTimeline();
-                };
-                cont.appendChild(slot);
-
-                if (i < state.timeline.length) {
-                    const c = state.timeline[i];
-                    const card = document.createElement('div');
-                    card.className = 'v-card' + (c.id === highlightId ? ' just-added' : '');
-                    card.innerHTML = `
-                        <div class="v-year">${c.year}</div>
-                        <div class="v-meta">
-                            <div class="v-title">${c.title}</div>
-                            <div class="v-artist">${c.artist}</div>
-                        </div>
-                    `;
-                    cont.appendChild(card);
-                }
+        function setVinylVisual(isSpinning, revealArtUrl = null) {
+            const vm = $('vinylMini');
+            const va = $('vinylRevealArt');
+            if (revealArtUrl) {
+                vm.style.display = 'none';
+                va.src = revealArtUrl;
+                va.style.display = 'block';
+            } else {
+                va.style.display = 'none';
+                vm.style.display = 'flex';
+                vm.classList.toggle('spinning', !!isSpinning);
             }
         }
 
@@ -2004,43 +2283,139 @@
             showScreen('screenGame');
             updateGameHud();
             renderTimeline();
-        }
-
-        async function hostNextMpRound() {
-            hostState.players.forEach(p => p.ready = false);
-            for (let t = 0; t < 6 && hostState.deck.length > 0; t++) {
-                const song = hostState.deck.pop();
-                const media = await fetchTrackMedia(song);
-                if (media) {
-                    hostState.roundSong = song;
-                    hostState.roundMedia = media;
-                    const msg = { type: 'NEW_ROUND', song, media, audioMode: hostState.audioMode, players: hostState.players };
-                    broadcast(msg);
-                    applyMpNewRound(msg);
-                    return;
+                if (i < state.timeline.length) {
+                    const c = state.timeline[i];
+                    const artUrl = c.artworkUrl || getPlaceholderCover(c.year);
+                    const card = document.createElement('div');
+                    card.className = 'v-card' + (c.id === highlightId ? ' just-added' : '');
+                    card.innerHTML = `
+                        <img class="v-cover" data-cover-id="${c.id}" src="${artUrl}" alt="${c.title}" onerror="this.src='${getPlaceholderCover(c.year)}'">
+                        <div class="v-meta">
+                            <div class="v-year">${c.year}</div>
+                            <div class="v-title">${c.title}</div>
+                            <div class="v-artist">${c.artist}</div>
+                        </div>
+                    `;
+                    cont.appendChild(card);
                 }
             }
         }
+        function startSoloGame() {
+            state.mode = 'solo';
+            state.deck = shuffle(getSongsForPack(state.selectedPack));
+            const startCard = { ...state.deck.pop(), artworkUrl: null };
+            state.timeline = [startCard];
+            state.lives = 3;
+            state.tokens = 2;
+            state.streak = 0;
+            showScreen('screenGame');
+            updateGameHud();
+            loadSoloRound();
+            // Leniwe dociągnięcie okładki dla karty startowej
+            fetchTrackMedia(startCard).then(m => {
+                if (m?.artworkUrl) {
+                    startCard.artworkUrl = m.artworkUrl;
+                    const img = document.querySelector(`[data-cover-id="${startCard.id}"]`);
+                    if (img) img.src = m.artworkUrl;
+                }
+            }).catch(() => {});
+        }
 
-        function applyMpNewRound(d) {
-            state.currentSong = d.song;
-            state.currentMedia = d.media;
+        async function loadSoloRound() {
+            const myTok = ++state.loadToken;
+            state.phase = 'loading';
             state.selectedSlot = null;
-            state.phase = 'guessing';
+            state.hintUsed = false;
+            $('hintBanner').classList.remove('visible');
             $('revealCard').classList.remove('visible', 'hit', 'miss');
             $('btnConfirmSlot').style.display = 'block';
             $('btnConfirmSlot').disabled = true;
             $('btnConfirmSlot').textContent = 'Wybierz miejsce na osi czasu';
             $('btnNextRound').style.display = 'none';
-            renderMpStrip(d.players);
+            $('btnPlay').disabled = true;
+            $('audioProgress').disabled = true;
+            $('deckStatus').textContent = 'Szukam oryginalnej próbki...';
+            $('deckStatus').classList.remove('error');
+            audio.pause();
+            setVinylVisual(false, null);
+            updateGameHud();
             renderTimeline();
+        function setupAudioTrack(media) {
+            audio.src = media.previewUrl;
+            $('btnPlay').disabled = false;
+            $('audioProgress').disabled = false;
+            $('btnPlay').textContent = '▶';
+            setVinylVisual(false, null);
+            $('deckStatus').textContent = `Gotowe (${media.source}) — dotknij ▶`;
+            audio.play().then(() => {
+                $('btnPlay').textContent = '❚❚';
+                $('btnPlay').classList.remove('pulse');
+                setVinylVisual(true, null);
+                $('deckStatus').textContent = `Odtwarzanie (${media.source})...`;
+            }).catch(() => {
+                $('btnPlay').classList.add('pulse');
+            });
+        }
 
-            if (d.audioMode === 'host_speaker' && !isHost) {
-                $('deckStatus').textContent = '🔊 Słuchaj muzyki z głośnika Hosta!';
-                $('btnPlay').disabled = true;
-            } else {
-                setupAudioTrack(d.media);
+        function confirmGuess() {
+            if (state.phase !== 'guessing' || state.selectedSlot === null || !state.currentSong) return;
+            const song = state.currentSong;
+            const artUrl = state.currentMedia?.artworkUrl || getPlaceholderCover(song.year);
+            const idx = state.selectedSlot;
+            const minY = idx === 0 ? -Infinity : state.timeline[idx - 1].year;
+            const maxY = idx === state.timeline.length ? Infinity : state.timeline[idx].year;
+            const ok = song.year >= minY && song.year <= maxY;
+
+            if (state.mode === 'multi') {
+                // Wysłanie odpowiedzi do Hosta w trybie sieciowym
+                if (isHost) {
+                    hostRecordAnswer(myPeerId, ok);
+                } else if (hostConn && hostConn.open) {
+                    hostConn.send({ type: 'ANSWER', ok });
+                }
+                state.phase = 'reveal';
+                $('btnConfirmSlot').disabled = true;
+                $('btnConfirmSlot').textContent = '⏳ Czekam na pozostałych graczy...';
+                if (ok) {
+                    const placed = { ...song, artworkUrl: artUrl };
+                    state.timeline.splice(idx, 0, placed);
+                    state.timeline.sort((a, b) => a.year - b.year);
+                    renderTimeline(placed.id);
+                }
+                return;
             }
+
+            // Tryb Solo
+            state.phase = 'reveal';
+            $('btnConfirmSlot').style.display = 'none';
+            $('btnNextRound').style.display = 'block';
+            setVinylVisual(false, artUrl);
+            const rc = $('revealCard');
+            rc.className = 'reveal-card visible ' + (ok ? 'hit' : 'miss');
+            $('revealArtLarge').src = artUrl;
+            $('revealYearBadge').textContent = song.year;
+            $('revealSongTitle').textContent = song.title;
+            $('revealSongArtist').textContent = song.artist;
+
+            if (ok) {
+                state.streak++;
+                const placed = { ...song, artworkUrl: artUrl };
+                state.timeline.splice(idx, 0, placed);
+                state.timeline.sort((a, b) => a.year - b.year);
+                let bonus = '';
+                if (state.streak % 3 === 0 && state.tokens < 3) { state.tokens++; bonus = ' (+1 🪙)'; }
+                $('revealVerdict').textContent = `🎉 TRAFIONE!${bonus}`;
+            } else {
+                state.lives--;
+                state.streak = 0;
+                $('revealVerdict').textContent = `❌ PUDŁO! Tracisz 1 życie.`;
+            }
+
+            updateGameHud();
+            renderTimeline(ok ? song.id : null);
+            const over = state.timeline.length >= state.goalCards || state.lives <= 0;
+            $('btnNextRound').textContent = over ? '🏁 ZOBACZ WYNIK' : '▶ NASTĘPNY UTWÓR';
+        }
         }
 
         function hostRecordAnswer(pid, ok) {
@@ -2068,6 +2443,9 @@
         function applyMpReveal(d) {
             state.phase = 'reveal';
             renderMpStrip(d.players);
+            const artUrl = state.currentMedia?.artworkUrl || getPlaceholderCover(d.song.year);
+            setVinylVisual(false, artUrl);
+            $('revealArtLarge').src = artUrl;
             $('revealCard').className = 'reveal-card visible';
             $('revealYearBadge').textContent = d.song.year;
             $('revealSongTitle').textContent = d.song.title;
@@ -2076,7 +2454,7 @@
             $('btnConfirmSlot').style.display = 'none';
             if (isHost) {
                 $('btnNextRound').style.display = 'block';
-                $('btnNextRound').textContent = '▶ NASTĘPNA RUNDA';
+                $('btnNextRound').textContent = '▶ NASTĘPNY RUNDA';
             }
         }
 
@@ -2169,11 +2547,32 @@
 
         $('btnPlay').onclick = () => {
             if (audio.paused) {
-                audio.play().then(() => { $('btnPlay').textContent = '❚❚'; $('btnPlay').classList.remove('pulse'); }).catch(() => {});
+                audio.play().then(() => {
+                    $('btnPlay').textContent = '❚❚';
+                    $('btnPlay').classList.remove('pulse');
+                    setVinylVisual(true, null);
+                }).catch(() => {});
             } else {
                 audio.pause();
                 $('btnPlay').textContent = '▶';
+                setVinylVisual(false, null);
             }
+        };
+
+        $('vinylToggleArea').onclick = () => {
+            if (!$('btnPlay').disabled) $('btnPlay').click();
+        };
+
+        audio.ontimeupdate = () => {
+            const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 30;
+            $('audioProgress').max = d;
+            $('audioProgress').value = audio.currentTime || 0;
+            $('timeCur').textContent = `0:${String(Math.floor(audio.currentTime || 0)).padStart(2, '0')}`;
+            $('timeTot').textContent = `0:${String(Math.floor(d)).padStart(2, '0')}`;
+        };
+        audio.onended = () => {
+            $('btnPlay').textContent = '▶';
+            setVinylVisual(false, null);
         };
 
         audio.ontimeupdate = () => {
