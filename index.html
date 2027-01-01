@@ -1195,7 +1195,7 @@
             ["Dziwny jest ten świat", "Czesław Niemen", 1967, "pl", ["rock"], "Czeslaw Niemen Dziwny jest ten swiat"],
             ["Tak bardzo się starałem", "Czerwone Gitary", 1968, "pl", ["rock"], "Czerwone Gitary Tak bardzo sie staralem"],
             ["Płonie stodoła", "Czesław Niemen", 1968, "pl", ["rock"], "Czeslaw Niemen Plonie stodola"],
-            ["Małgośka", "Maryla Rodowicz", 1973, "pl", ["party"], "Maryla Rodowicz Malgoska, szkoda łez"],
+            ["Małgośka", "Maryla Rodowicz", 1973, "pl", ["party"], "Maryla Rodowicz Malgoska"],
             ["Tyle słońca w całym mieście", "Anna Jantar", 1974, "pl", ["party"], "Anna Jantar Tyle slonca w calym miescie"],
             ["Parostatek", "Krzysztof Krawczyk", 1978, "pl", ["party"], "Krzysztof Krawczyk Parostatek"],
             ["Boskie Buenos", "Maanam", 1980, "pl", ["rock"]],
@@ -1408,7 +1408,7 @@
             ["Satisfaction", "Benny Benassi", 2002, "world", ["party"]],
             ["P.I.M.P.", "50 Cent", 2003, "world", ["party"]],
             ["My Immortal", "Evanescence", 2003, "world", ["rock"]],
-            ["American Idiot", "Green Day", 2004, "world", ["rock"],"American Idiot"],
+            ["American Idiot", "Green Day", 2004, "world", ["rock"]],
             ["Chasing Cars", "Snow Patrol", 2006, "world", ["rock"]],
             ["World, Hold On", "Bob Sinclar", 2006, "world", ["party"]],
             ["Love Generation", "Bob Sinclar", 2005, "world", ["party"]],
@@ -1494,6 +1494,7 @@
             ["Ale w koło jest wesoło", "Perfect", 1981, "pl", ["rock", "party"]],
             ["Nasza klasa", "Jacek Kaczmarski", 1983, "pl", []],
             ["Mury", "Jacek Kaczmarski", 1978, "pl", []],
+            ["Luiza", "Maanam", 1984, "pl", ["rock"]],
             ["Raz dwa, raz dwa", "Maanam", 1982, "pl", ["rock"]],
             ["O! Nie rób tyle hałasu", "Maanam", 1982, "pl", ["rock"]],
             ["Szare miraże", "Maanam", 1980, "pl", ["rock"]],
@@ -2388,7 +2389,6 @@
                 const cell = state.bingoCells[state.bingoSelectedIdx];
                 const crit = BINGO_CRITERIA.find(c => c.id === cell.id);
                 ok = crit ? crit.test(s.year) : false;
-                // Tymczasowo oznacz jako trafione lokalnie dopiero po MP_REVEAL
                 state.pendingBingoIdx = state.bingoSelectedIdx;
             } else {
                 if (state.selectedSlot === null) return;
@@ -2722,6 +2722,15 @@
         $('btnHomeFullscreen').onclick = toggleFs;
         document.querySelectorAll('.btnFsToggle').forEach(b => b.onclick = toggleFs);
 
+        const PEER_CONFIG = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            }
+        };
+
         // --- LOBBY P2P PEERJS ---
         $('btnMpCreate').onclick = () => {
             const code = String(Math.floor(1000 + Math.random() * 9000));
@@ -2742,7 +2751,10 @@
 
             try {
                 if (state.peer) state.peer.destroy();
-                state.peer = new Peer('hitster-pl-' + code);
+                state.peer = new Peer('hitster-pl-' + code, PEER_CONFIG);
+                state.peer.on('error', err => {
+                    toast('Błąd sieci P2P: ' + (err.type || 'nieznany'));
+                });
                 state.peer.on('connection', conn => {
                     conn.on('data', data => {
                         if (!data) return;
@@ -2782,10 +2794,13 @@
 
             try {
                 if (state.peer) state.peer.destroy();
-                state.peer = new Peer();
+                state.peer = new Peer(PEER_CONFIG);
+                state.peer.on('error', err => {
+                    toast('Nie znaleziono pokoju lub błąd sieci (' + (err.type || 'błąd') + ').');
+                });
                 state.peer.on('open', id => {
                     state.myPeerId = id;
-                    state.hostConn = state.peer.connect('hitster-pl-' + code);
+                    state.hostConn = state.peer.connect('hitster-pl-' + code, { reliable: true });
                     state.hostConn.on('open', () => {
                         state.hostConn.send({ type: 'JOIN', nick: state.myNick });
                         toast(`Połączono z pokojem ${code}`);
